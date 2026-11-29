@@ -15,6 +15,11 @@ namespace Superheroes.Controllers
 
         public async Task<IActionResult> Get(string hero, string villain)
         {
+            if(string.IsNullOrWhiteSpace(hero) || string.IsNullOrWhiteSpace(villain))
+            {
+                return BadRequest();
+            }
+
             var characters = await _charactersProvider.GetCharacters();
 
             CharacterResponse heroCharacter = null;
