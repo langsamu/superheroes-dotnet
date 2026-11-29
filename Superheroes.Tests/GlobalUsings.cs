@@ -3,6 +3,8 @@ global using Microsoft.AspNetCore.Mvc;
 global using Microsoft.AspNetCore.Mvc.Testing;
 global using Microsoft.AspNetCore.TestHost;
 global using Microsoft.Extensions.DependencyInjection;
+global using ModelContextProtocol.Client;
+global using ModelContextProtocol.Protocol;
 global using Shouldly;
 global using Superheroes.Model;
 global using System.Net;
