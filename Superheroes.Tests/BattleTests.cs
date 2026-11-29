@@ -38,6 +38,47 @@ public class BattleTests
         character!.Name.ShouldBe("Batman");
     }
 
+    [Theory(DisplayName = "Equal scores return 501")]
+    [InlineData(8.5, 8.5, null, Label = "equal scores")]
+    [InlineData(9.2, 8.2, "Joker", Label = "equal after weakness")]
+    public async Task ReturnsNotImplementedForTie(double heroScore, double villainScore, string? weakness)
+    {
+        var charactersProvider = new FakeCharactersProvider();
+
+        using var factory = new SuperheroesFactory(charactersProvider);
+
+        var client = factory.CreateClient();
+
+        charactersProvider.FakeResponse(new CharactersResponse
+        {
+            Items =
+            [
+                new CharacterResponse
+                {
+                    Name = "Batman",
+                    Score = heroScore,
+                    Type = CharacterType.Hero,
+                    Weakness = weakness
+                },
+                new CharacterResponse
+                {
+                    Name = "Joker",
+                    Score = villainScore,
+                    Type = CharacterType.Villain
+                }
+            ]
+        });
+
+        var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotImplemented);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
+
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(TestContext.Current.CancellationToken);
+
+        problem!.Detail.ShouldBe("Batman and Joker have equal scores, and ties are not implemented.");
+    }
+
     [Fact(DisplayName = "POST returns 405")]
     public async Task ReturnsMethodNotAllowedForPost()
     {
