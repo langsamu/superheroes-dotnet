@@ -30,10 +30,10 @@ public class BattleTests
             ]
         });
 
-        var response = await client.GetAsync("battle?hero=Batman&villain=Joker");
+        var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var responseJson = await response.Content.ReadAsStringAsync();
+        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
 
         responseObject!.Value<string>("name").ShouldBe("Batman");
@@ -67,11 +67,11 @@ public class BattleTests
             ]
         });
 
-        var firstResponse = await client.GetAsync("battle?hero=Batman&villain=Joker");
+        var firstResponse = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
         firstResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var secondResponse = await client.GetAsync("battle?hero=Superman&villain=Joker");
-        var secondResponseJson = await secondResponse.Content.ReadAsStringAsync();
+        var secondResponse = await client.GetAsync("battle?hero=Superman&villain=Joker", TestContext.Current.CancellationToken);
+        var secondResponseJson = await secondResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         secondResponseJson.ShouldNotContain("Batman");
     }
@@ -105,10 +105,10 @@ public class BattleTests
             ]
         });
 
-        var response = await client.GetAsync("battle?hero=Batman&villain=Joker");
+        var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var responseJson = await response.Content.ReadAsStringAsync();
+        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
 
         responseObject!.Value<string>("name").ShouldBe("Joker");
@@ -149,16 +149,16 @@ public class BattleTests
             ]
         });
 
-        var first = await client.GetAsync("battle?hero=Batman&villain=Joker");
-        var firstObject = JsonConvert.DeserializeObject<JObject>(await first.Content.ReadAsStringAsync());
+        var first = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
+        var firstObject = JsonConvert.DeserializeObject<JObject>(await first.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         firstObject!.Value<string>("name").ShouldBe("Joker");
 
-        var second = await client.GetAsync("battle?hero=Batman&villain=Penguin");
-        var secondObject = JsonConvert.DeserializeObject<JObject>(await second.Content.ReadAsStringAsync());
+        var second = await client.GetAsync("battle?hero=Batman&villain=Penguin", TestContext.Current.CancellationToken);
+        var secondObject = JsonConvert.DeserializeObject<JObject>(await second.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         secondObject!.Value<string>("name").ShouldBe("Batman");
 
-        var third = await client.GetAsync("battle?hero=Batman&villain=Joker");
-        var thirdObject = JsonConvert.DeserializeObject<JObject>(await third.Content.ReadAsStringAsync());
+        var third = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
+        var thirdObject = JsonConvert.DeserializeObject<JObject>(await third.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         thirdObject!.Value<string>("name").ShouldBe("Joker");
     }
 
@@ -193,7 +193,7 @@ public class BattleTests
             ]
         });
 
-        var response = await client.GetAsync(url);
+        var response = await client.GetAsync(url, TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
@@ -229,7 +229,7 @@ public class BattleTests
             ]
         });
 
-        var response = await client.GetAsync(url);
+        var response = await client.GetAsync(url, TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
@@ -277,7 +277,7 @@ public class BattleTests
             ]
         });
 
-        var response = await client.GetAsync(url);
+        var response = await client.GetAsync(url, TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
@@ -312,7 +312,7 @@ public class BattleTests
 
         charactersProvider.FakeException(new HttpRequestException());
 
-        var response = await client.GetAsync("battle?hero=Batman&villain=Joker");
+        var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
     }
@@ -347,7 +347,7 @@ public class BattleTests
 
         charactersProvider.FakeException(new TaskCanceledException("timeout", new TimeoutException()));
 
-        var response = await client.GetAsync("battle?hero=Batman&villain=Joker");
+        var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.GatewayTimeout);
     }
@@ -382,7 +382,7 @@ public class BattleTests
 
         charactersProvider.FakeException(new JsonReaderException());
 
-        var response = await client.GetAsync("battle?hero=Batman&villain=Joker");
+        var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
     }
@@ -429,10 +429,10 @@ public class BattleTests
             ]
         });
 
-        var response = await client.GetAsync("battle?hero=Superman&villain=Lex%20Luthor");
+        var response = await client.GetAsync("battle?hero=Superman&villain=Lex%20Luthor", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var responseJson = await response.Content.ReadAsStringAsync();
+        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
 
         responseObject!.Value<string>("name").ShouldBe("Superman");
