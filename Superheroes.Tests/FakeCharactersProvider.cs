@@ -1,6 +1,6 @@
 namespace Superheroes.Tests
 {
-    public class FakeCharactersProvider : ICharactersProvider
+    internal class FakeCharactersProvider : ICharactersProvider
     {
         CharactersResponse response;
         Exception exception;
