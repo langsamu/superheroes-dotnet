@@ -1,39 +1,38 @@
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 
-namespace Superheroes.Controllers
+namespace Superheroes.Controllers;
+
+[Route("heroes")]
+public class HeroesController : Controller
 {
-    [Route("heroes")]
-    public class HeroesController : Controller
+    private readonly ICharactersProvider _charactersProvider;
+
+    public HeroesController(ICharactersProvider charactersProvider)
     {
-        private readonly ICharactersProvider _charactersProvider;
+        _charactersProvider = charactersProvider;
+    }
 
-        public HeroesController(ICharactersProvider charactersProvider)
+    public async Task<IActionResult> Get()
+    {
+        CharactersResponse characters;
+        try
         {
-            _charactersProvider = charactersProvider;
+            characters = await _charactersProvider.GetCharacters();
+        }
+        catch(TaskCanceledException e) when (e.InnerException is TimeoutException)
+        {
+            return StatusCode(StatusCodes.Status504GatewayTimeout);
+        }
+        catch(HttpRequestException)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway);
+        }
+        catch(JsonException)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway);
         }
 
-        public async Task<IActionResult> Get()
-        {
-            CharactersResponse characters;
-            try
-            {
-                characters = await _charactersProvider.GetCharacters();
-            }
-            catch(TaskCanceledException e) when (e.InnerException is TimeoutException)
-            {
-                return StatusCode(StatusCodes.Status504GatewayTimeout);
-            }
-            catch(HttpRequestException)
-            {
-                return StatusCode(StatusCodes.Status502BadGateway);
-            }
-            catch(JsonException)
-            {
-                return StatusCode(StatusCodes.Status502BadGateway);
-            }
-
-            return Ok(characters.Items.Where(character => character.Type == "hero").ToArray());
-        }
+        return Ok(characters.Items.Where(character => character.Type == "hero").ToArray());
     }
 }
