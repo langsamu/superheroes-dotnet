@@ -14,6 +14,26 @@ builder.Services.AddMcpServer()
     .WithHttpTransport()
     .WithTools<SuperheroesTools>();
 
+var openTelemetry = builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource.AddService(builder.Environment.ApplicationName))
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddMeter(BattleMetrics.MeterName))
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation())
+    .WithLogging(_ => { }, options =>
+    {
+        options.IncludeFormattedMessage = true;
+        options.IncludeScopes = true;
+    });
+
+if (builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"] is not null)
+{
+    openTelemetry.UseOtlpExporter();
+}
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
