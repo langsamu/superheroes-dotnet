@@ -19,6 +19,19 @@ public class OpenApiTests
         content.ShouldContain("\"/heroes\"");
     }
 
+    [Fact(DisplayName = "Swagger UI is served")]
+    public async Task ServesUi()
+    {
+        using var factory = new SuperheroesFactory(new FakeCharactersProvider());
+
+        var client = factory.CreateClient();
+
+        var response = await client.GetAsync("swagger", TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("text/html");
+    }
+
     [Theory(DisplayName = "OpenAPI describes character parameters as required names")]
     [InlineData("Hero")]
     [InlineData("Villain")]
