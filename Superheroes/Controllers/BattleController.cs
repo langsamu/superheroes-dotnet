@@ -1,16 +1,12 @@
 namespace Superheroes.Controllers;
 
+[ApiController]
 [Route("battle")]
 public class BattleController : Controller
 {
     [HandleDataRetrievalErrors]
-    public ActionResult<CharacterResponse> Get(Battle battle)
+    public ActionResult<CharacterResponse> Get([FromQuery] Battle battle)
     {
-        if(!ModelState.IsValid)
-        {
-            return ValidationProblem();
-        }
-
         var heroScore = battle.Hero.Score;
         if(battle.Hero.Weakness == battle.Villain.Name)
         {
