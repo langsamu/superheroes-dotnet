@@ -2,8 +2,8 @@ namespace Superheroes.Tests;
 
 internal class FakeCharactersProvider : ICharactersProvider
 {
-    CharactersResponse response;
-    Exception exception;
+    CharactersResponse? response;
+    Exception? exception;
 
     public void FakeResponse(CharactersResponse response)
     {
@@ -22,6 +22,6 @@ internal class FakeCharactersProvider : ICharactersProvider
             return Task.FromException<CharactersResponse>(exception);
         }
 
-        return Task.FromResult(response);
+        return Task.FromResult(response ?? throw new InvalidOperationException("Response was not faked."));
     }
 }
