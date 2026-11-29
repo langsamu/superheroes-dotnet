@@ -158,5 +158,65 @@ namespace Superheroes.Tests
 
             responseObject.Value<string>("name").ShouldBe("Joker");
         }
+
+        [Fact]
+        public async Task WeaknessDoesNotBuildUpAcrossBattles()
+        {
+            var charactersProvider = new FakeCharactersProvider();
+
+            var factory = new WebApplicationFactory<Program>()
+                .WithWebHostBuilder(builder =>
+                {
+                    builder.ConfigureServices(services =>
+                    {
+                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
+                        if (descriptor != null)
+                        {
+                            services.Remove(descriptor);
+                        }
+                        services.AddSingleton<ICharactersProvider>(charactersProvider);
+                    });
+                });
+
+            var client = factory.CreateClient();
+
+            charactersProvider.FakeResponse(new CharactersResponse
+            {
+                Items = new[]
+                {
+                    new CharacterResponse
+                    {
+                        Name = "Batman",
+                        Score = 8.3,
+                        Weakness = "Joker",
+                        Type = "hero"
+                    },
+                    new CharacterResponse
+                    {
+                        Name = "Joker",
+                        Score = 8,
+                        Type = "villain"
+                    },
+                    new CharacterResponse
+                    {
+                        Name = "Penguin",
+                        Score = 7.5,
+                        Type = "villain"
+                    }
+                }
+            });
+
+            var first = await client.GetAsync("battle?hero=Batman&villain=Joker");
+            var firstObject = JsonConvert.DeserializeObject<JObject>(await first.Content.ReadAsStringAsync());
+            firstObject.Value<string>("name").ShouldBe("Joker");
+
+            var second = await client.GetAsync("battle?hero=Batman&villain=Penguin");
+            var secondObject = JsonConvert.DeserializeObject<JObject>(await second.Content.ReadAsStringAsync());
+            secondObject.Value<string>("name").ShouldBe("Batman");
+
+            var third = await client.GetAsync("battle?hero=Batman&villain=Joker");
+            var thirdObject = JsonConvert.DeserializeObject<JObject>(await third.Content.ReadAsStringAsync());
+            thirdObject.Value<string>("name").ShouldBe("Joker");
+        }
     }
 }
