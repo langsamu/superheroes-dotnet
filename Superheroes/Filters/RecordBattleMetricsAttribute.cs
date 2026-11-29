@@ -31,7 +31,8 @@ internal class RecordBattleMetricsAttribute : TypeFilterAttribute<Filter>
                 { "battle.outcome", outcome },
                 { "battle.hero", Name(nameof(Battle.Hero), heroRejection) },
                 { "battle.villain", Name(nameof(Battle.Villain), villainRejection) },
-                { "battle.weakness_applied", context.HttpContext.Items.ContainsKey(BattleMetrics.WeaknessAppliedKey) }
+                { "battle.weakness_applied", context.HttpContext.Items.ContainsKey(BattleMetrics.WeaknessAppliedKey) },
+                { "battle.channel", context.HttpContext.Request.Headers[BattleMetrics.ChannelHeader] == BattleMetrics.McpChannel ? BattleMetrics.McpChannel : "http" }
             };
 
             if (winner is not null)
