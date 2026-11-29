@@ -1,6 +1,5 @@
 using Xunit;
 using System.Net;
-using System.Threading.Tasks;
 using Shouldly;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
