@@ -5,17 +5,10 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Superheroes.Tests;
 
-internal class SuperheroesFactory : WebApplicationFactory<Program>
+internal class SuperheroesFactory(ICharactersProvider charactersProvider) : WebApplicationFactory<Program>
 {
-    private readonly ICharactersProvider _charactersProvider;
-
-    public SuperheroesFactory(ICharactersProvider charactersProvider)
-    {
-        _charactersProvider = charactersProvider;
-    }
-
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.ConfigureTestServices(services => services.AddSingleton(_charactersProvider));
+        builder.ConfigureTestServices(services => services.AddSingleton(charactersProvider));
     }
 }
