@@ -5,5 +5,6 @@ global using Microsoft.Extensions.DependencyInjection;
 global using Newtonsoft.Json;
 global using Newtonsoft.Json.Linq;
 global using Shouldly;
+global using Superheroes.Model;
 global using System.Net;
 global using Xunit;

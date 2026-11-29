@@ -1,4 +1,4 @@
-namespace Superheroes;
+namespace Superheroes.Model;
 
 public class CharactersResponse
 {
