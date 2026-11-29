@@ -11,6 +11,7 @@ internal class CharactersProvider : ICharactersProvider
         response.EnsureSuccessStatusCode();
 
         var responseJson = await response.Content.ReadAsStringAsync();
-        return JsonConvert.DeserializeObject<CharactersResponse>(responseJson);
+        return JsonConvert.DeserializeObject<CharactersResponse>(responseJson)
+            ?? throw new JsonException("Characters response was null.");
     }
 }

@@ -36,7 +36,7 @@ public class BattleTests
         var responseJson = await response.Content.ReadAsStringAsync();
         var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
 
-        responseObject.Value<string>("name").ShouldBe("Batman");
+        responseObject!.Value<string>("name").ShouldBe("Batman");
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public class BattleTests
         var responseJson = await response.Content.ReadAsStringAsync();
         var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
 
-        responseObject.Value<string>("name").ShouldBe("Joker");
+        responseObject!.Value<string>("name").ShouldBe("Joker");
     }
 
     [Fact]
@@ -151,15 +151,15 @@ public class BattleTests
 
         var first = await client.GetAsync("battle?hero=Batman&villain=Joker");
         var firstObject = JsonConvert.DeserializeObject<JObject>(await first.Content.ReadAsStringAsync());
-        firstObject.Value<string>("name").ShouldBe("Joker");
+        firstObject!.Value<string>("name").ShouldBe("Joker");
 
         var second = await client.GetAsync("battle?hero=Batman&villain=Penguin");
         var secondObject = JsonConvert.DeserializeObject<JObject>(await second.Content.ReadAsStringAsync());
-        secondObject.Value<string>("name").ShouldBe("Batman");
+        secondObject!.Value<string>("name").ShouldBe("Batman");
 
         var third = await client.GetAsync("battle?hero=Batman&villain=Joker");
         var thirdObject = JsonConvert.DeserializeObject<JObject>(await third.Content.ReadAsStringAsync());
-        thirdObject.Value<string>("name").ShouldBe("Joker");
+        thirdObject!.Value<string>("name").ShouldBe("Joker");
     }
 
     [Theory]
@@ -435,6 +435,6 @@ public class BattleTests
         var responseJson = await response.Content.ReadAsStringAsync();
         var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
 
-        responseObject.Value<string>("name").ShouldBe("Superman");
+        responseObject!.Value<string>("name").ShouldBe("Superman");
     }
 }

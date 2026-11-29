@@ -10,7 +10,7 @@ public class BattleController : Controller
         _charactersProvider = charactersProvider;
     }
 
-    public async Task<IActionResult> Get(string hero, string villain)
+    public async Task<IActionResult> Get(string? hero, string? villain)
     {
         if(string.IsNullOrWhiteSpace(hero) || string.IsNullOrWhiteSpace(villain))
         {
@@ -35,8 +35,8 @@ public class BattleController : Controller
             return StatusCode(StatusCodes.Status502BadGateway);
         }
 
-        CharacterResponse heroCharacter = null;
-        CharacterResponse villainCharacter = null;
+        CharacterResponse? heroCharacter = null;
+        CharacterResponse? villainCharacter = null;
 
         foreach(var character in characters.Items)
         {
