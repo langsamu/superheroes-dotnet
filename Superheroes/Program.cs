@@ -19,10 +19,12 @@ var openTelemetry = builder.Services.AddOpenTelemetry()
     .WithMetrics(metrics => metrics
         .AddAspNetCoreInstrumentation()
         .AddHttpClientInstrumentation()
-        .AddMeter(BattleMetrics.MeterName))
+        .AddMeter(BattleMetrics.MeterName)
+        .AddMeter("Experimental.ModelContextProtocol"))
     .WithTracing(tracing => tracing
         .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation())
+        .AddHttpClientInstrumentation()
+        .AddSource("Experimental.ModelContextProtocol"))
     .WithLogging(_ => { }, options =>
     {
         options.IncludeFormattedMessage = true;
