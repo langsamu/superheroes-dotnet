@@ -38,6 +38,20 @@ public class BattleTests
         character!.Name.ShouldBe("Batman");
     }
 
+    [Fact(DisplayName = "POST returns 405")]
+    public async Task ReturnsMethodNotAllowedForPost()
+    {
+        var charactersProvider = new FakeCharactersProvider();
+
+        using var factory = new SuperheroesFactory(charactersProvider);
+
+        var client = factory.CreateClient();
+
+        var response = await client.PostAsync("battle?hero=Batman&villain=Joker", null, TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.MethodNotAllowed);
+    }
+
     [Fact(DisplayName = "Battles do not reuse characters from earlier battles")]
     public async Task DoesNotReuseCharactersFromPreviousBattle()
     {

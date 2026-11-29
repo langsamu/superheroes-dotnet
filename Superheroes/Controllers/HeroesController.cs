@@ -4,6 +4,7 @@ namespace Superheroes.Controllers;
 [Route("heroes")]
 public class HeroesController(ICharactersProvider charactersProvider) : ControllerBase
 {
+    [HttpGet]
     [HandleDataRetrievalErrors]
     public async Task<ActionResult<CharacterResponse[]>> GetAsync(CancellationToken ct)
     {
