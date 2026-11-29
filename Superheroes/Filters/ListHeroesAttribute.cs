@@ -10,7 +10,7 @@ internal class ListHeroesAttribute : TypeFilterAttribute<Filter>
         {
             var characters = await charactersProvider.GetCharactersAsync(context.HttpContext.RequestAborted);
 
-            context.Result = new OkObjectResult(characters.Items.Where(c => c.Type == CharacterType.Hero).ToArray());
+            context.Result = new OkObjectResult(characters.Items.Where(c => c.Type == CharacterType.Hero));
         }
     }
 }
