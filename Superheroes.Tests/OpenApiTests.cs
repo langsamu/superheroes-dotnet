@@ -17,6 +17,7 @@ public class OpenApiTests
 
         content.ShouldContain("\"/battle\"");
         content.ShouldContain("\"/heroes\"");
+        content.ShouldNotContain("health");
     }
 
     [Fact(DisplayName = "OpenAPI has a title, a description and tag descriptions")]
