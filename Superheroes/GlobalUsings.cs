@@ -3,3 +3,4 @@ global using Superheroes.Model;
 global using Superheroes.Services;
 global using System.ComponentModel.DataAnnotations;
 global using System.Text.Json;
+global using System.Text.Json.Serialization;
