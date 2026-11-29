@@ -10,12 +10,12 @@ public class HeroesController : Controller
         _charactersProvider = charactersProvider;
     }
 
-    public async Task<IActionResult> Get()
+    public async Task<IActionResult> GetAsync(CancellationToken ct)
     {
         CharactersResponse characters;
         try
         {
-            characters = await _charactersProvider.GetCharacters();
+            characters = await _charactersProvider.GetCharactersAsync(ct);
         }
         catch(TaskCanceledException e) when (e.InnerException is TimeoutException)
         {
