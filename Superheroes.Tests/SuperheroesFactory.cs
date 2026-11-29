@@ -3,20 +3,19 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Superheroes.Tests
+namespace Superheroes.Tests;
+
+internal class SuperheroesFactory : WebApplicationFactory<Program>
 {
-    internal class SuperheroesFactory : WebApplicationFactory<Program>
+    private readonly ICharactersProvider _charactersProvider;
+
+    public SuperheroesFactory(ICharactersProvider charactersProvider)
     {
-        private readonly ICharactersProvider _charactersProvider;
+        _charactersProvider = charactersProvider;
+    }
 
-        public SuperheroesFactory(ICharactersProvider charactersProvider)
-        {
-            _charactersProvider = charactersProvider;
-        }
-
-        protected override void ConfigureWebHost(IWebHostBuilder builder)
-        {
-            builder.ConfigureTestServices(services => services.AddSingleton(_charactersProvider));
-        }
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.ConfigureTestServices(services => services.AddSingleton(_charactersProvider));
     }
 }

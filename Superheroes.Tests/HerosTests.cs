@@ -4,156 +4,155 @@ using Shouldly;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace Superheroes.Tests
+namespace Superheroes.Tests;
+
+public class HerosTests
 {
-    public class HerosTests
+    [Fact]
+    public async Task CanGetHeros()
     {
-        [Fact]
-        public async Task CanGetHeros()
+        var charactersProvider = new FakeCharactersProvider();
+
+        using var factory = new SuperheroesFactory(charactersProvider);
+
+        var client = factory.CreateClient();
+
+        charactersProvider.FakeResponse(new CharactersResponse
         {
-            var charactersProvider = new FakeCharactersProvider();
+            Items =
+            [
+                new CharacterResponse
+                {
+                    Name = "Batman",
+                    Score = 8.3,
+                    Type = "hero"
+                },
+                new CharacterResponse
+                {
+                    Name = "Superman",
+                    Score = 9.6,
+                    Type = "hero"
+                },
+                new CharacterResponse
+                {
+                    Name = "Joker",
+                    Score = 8.2,
+                    Type = "villain"
+                }
+            ]
+        });
 
-            using var factory = new SuperheroesFactory(charactersProvider);
+        var response = await client.GetAsync("heroes");
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-            var client = factory.CreateClient();
+        var responseJson = await response.Content.ReadAsStringAsync();
+        var responseArray = JsonConvert.DeserializeObject<JArray>(responseJson);
 
-            charactersProvider.FakeResponse(new CharactersResponse
-            {
-                Items =
-                [
-                    new CharacterResponse
-                    {
-                        Name = "Batman",
-                        Score = 8.3,
-                        Type = "hero"
-                    },
-                    new CharacterResponse
-                    {
-                        Name = "Superman",
-                        Score = 9.6,
-                        Type = "hero"
-                    },
-                    new CharacterResponse
-                    {
-                        Name = "Joker",
-                        Score = 8.2,
-                        Type = "villain"
-                    }
-                ]
-            });
+        responseArray.Select(h => h.Value<string>("name")).ShouldBe(["Batman", "Superman"]);
+    }
 
-            var response = await client.GetAsync("heroes");
-            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+    [Fact]
+    public async Task ReturnsBadGatewayWhenRequestFails()
+    {
+        var charactersProvider = new FakeCharactersProvider();
 
-            var responseJson = await response.Content.ReadAsStringAsync();
-            var responseArray = JsonConvert.DeserializeObject<JArray>(responseJson);
+        using var factory = new SuperheroesFactory(charactersProvider);
 
-            responseArray.Select(h => h.Value<string>("name")).ShouldBe(["Batman", "Superman"]);
-        }
+        var client = factory.CreateClient();
 
-        [Fact]
-        public async Task ReturnsBadGatewayWhenRequestFails()
+        charactersProvider.FakeResponse(new CharactersResponse
         {
-            var charactersProvider = new FakeCharactersProvider();
+            Items =
+            [
+                new CharacterResponse
+                {
+                    Name = "Batman",
+                    Score = 8.3,
+                    Type = "hero"
+                },
+                new CharacterResponse
+                {
+                    Name = "Joker",
+                    Score = 8.2,
+                    Type = "villain"
+                }
+            ]
+        });
 
-            using var factory = new SuperheroesFactory(charactersProvider);
+        charactersProvider.FakeException(new HttpRequestException());
 
-            var client = factory.CreateClient();
+        var response = await client.GetAsync("heroes");
 
-            charactersProvider.FakeResponse(new CharactersResponse
-            {
-                Items =
-                [
-                    new CharacterResponse
-                    {
-                        Name = "Batman",
-                        Score = 8.3,
-                        Type = "hero"
-                    },
-                    new CharacterResponse
-                    {
-                        Name = "Joker",
-                        Score = 8.2,
-                        Type = "villain"
-                    }
-                ]
-            });
+        response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
+    }
 
-            charactersProvider.FakeException(new HttpRequestException());
+    [Fact]
+    public async Task ReturnsGatewayTimeoutWhenRequestTimesOut()
+    {
+        var charactersProvider = new FakeCharactersProvider();
 
-            var response = await client.GetAsync("heroes");
+        using var factory = new SuperheroesFactory(charactersProvider);
 
-            response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
-        }
+        var client = factory.CreateClient();
 
-        [Fact]
-        public async Task ReturnsGatewayTimeoutWhenRequestTimesOut()
+        charactersProvider.FakeResponse(new CharactersResponse
         {
-            var charactersProvider = new FakeCharactersProvider();
+            Items =
+            [
+                new CharacterResponse
+                {
+                    Name = "Batman",
+                    Score = 8.3,
+                    Type = "hero"
+                },
+                new CharacterResponse
+                {
+                    Name = "Joker",
+                    Score = 8.2,
+                    Type = "villain"
+                }
+            ]
+        });
 
-            using var factory = new SuperheroesFactory(charactersProvider);
+        charactersProvider.FakeException(new TaskCanceledException("timeout", new TimeoutException()));
 
-            var client = factory.CreateClient();
+        var response = await client.GetAsync("heroes");
 
-            charactersProvider.FakeResponse(new CharactersResponse
-            {
-                Items =
-                [
-                    new CharacterResponse
-                    {
-                        Name = "Batman",
-                        Score = 8.3,
-                        Type = "hero"
-                    },
-                    new CharacterResponse
-                    {
-                        Name = "Joker",
-                        Score = 8.2,
-                        Type = "villain"
-                    }
-                ]
-            });
+        response.StatusCode.ShouldBe(HttpStatusCode.GatewayTimeout);
+    }
 
-            charactersProvider.FakeException(new TaskCanceledException("timeout", new TimeoutException()));
+    [Fact]
+    public async Task ReturnsBadGatewayWhenResponseIsMalformed()
+    {
+        var charactersProvider = new FakeCharactersProvider();
 
-            var response = await client.GetAsync("heroes");
+        using var factory = new SuperheroesFactory(charactersProvider);
 
-            response.StatusCode.ShouldBe(HttpStatusCode.GatewayTimeout);
-        }
+        var client = factory.CreateClient();
 
-        [Fact]
-        public async Task ReturnsBadGatewayWhenResponseIsMalformed()
+        charactersProvider.FakeResponse(new CharactersResponse
         {
-            var charactersProvider = new FakeCharactersProvider();
+            Items =
+            [
+                new CharacterResponse
+                {
+                    Name = "Batman",
+                    Score = 8.3,
+                    Type = "hero"
+                },
+                new CharacterResponse
+                {
+                    Name = "Joker",
+                    Score = 8.2,
+                    Type = "villain"
+                }
+            ]
+        });
 
-            using var factory = new SuperheroesFactory(charactersProvider);
+        charactersProvider.FakeException(new JsonReaderException());
 
-            var client = factory.CreateClient();
+        var response = await client.GetAsync("heroes");
 
-            charactersProvider.FakeResponse(new CharactersResponse
-            {
-                Items =
-                [
-                    new CharacterResponse
-                    {
-                        Name = "Batman",
-                        Score = 8.3,
-                        Type = "hero"
-                    },
-                    new CharacterResponse
-                    {
-                        Name = "Joker",
-                        Score = 8.2,
-                        Type = "villain"
-                    }
-                ]
-            });
-
-            charactersProvider.FakeException(new JsonReaderException());
-
-            var response = await client.GetAsync("heroes");
-
-            response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
-        }
+        response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
     }
 }
