@@ -5,9 +5,9 @@ public class BattleController(ICharactersProvider charactersProvider) : Controll
 {
     public async Task<ActionResult<CharacterResponse>> GetAsync(Battle battle, CancellationToken ct)
     {
-        if(string.IsNullOrWhiteSpace(battle.Hero) || string.IsNullOrWhiteSpace(battle.Villain))
+        if(!ModelState.IsValid)
         {
-            return BadRequest();
+            return ValidationProblem();
         }
 
         CharactersResponse characters;
