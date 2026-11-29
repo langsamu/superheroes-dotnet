@@ -162,7 +162,7 @@ public class BattleTests
         thirdObject!.Value<string>("name").ShouldBe("Joker");
     }
 
-    [Theory]
+    [Theory(DisplayName = "Missing hero or villain returns 400")]
     [InlineData("battle")]
     [InlineData("battle?hero=Batman")]
     [InlineData("battle?villain=Joker")]
@@ -198,7 +198,7 @@ public class BattleTests
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
-    [Theory]
+    [Theory(DisplayName = "Unknown character returns 404")]
     [InlineData("battle?hero=Nobody&villain=Joker")]
     [InlineData("battle?hero=Batman&villain=Nobody")]
     [InlineData("battle?hero=Nobody&villain=Nobody")]
@@ -234,7 +234,7 @@ public class BattleTests
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
-    [Theory]
+    [Theory(DisplayName = "Character of the wrong type returns 400")]
     [InlineData("battle?hero=Joker&villain=Batman")]
     [InlineData("battle?hero=Batman&villain=Superman")]
     [InlineData("battle?hero=Joker&villain=Lex%20Luthor")]
