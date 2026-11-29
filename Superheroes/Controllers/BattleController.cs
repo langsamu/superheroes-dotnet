@@ -2,7 +2,7 @@ namespace Superheroes.Controllers;
 
 [ApiController]
 [Route("battle")]
-public class BattleController : Controller
+public class BattleController : ControllerBase
 {
     [HandleDataRetrievalErrors]
     public ActionResult<CharacterResponse> Get([FromQuery] Battle battle)
