@@ -161,10 +161,11 @@ public class BattleTests
     }
 
     [Theory(DisplayName = "Missing hero or villain returns 400")]
-    [InlineData("battle", Label = "neither")]
-    [InlineData("battle?hero=Batman", Label = "no villain")]
-    [InlineData("battle?villain=Joker", Label = "no hero")]
-    public async Task ReturnsBadRequestWhenHeroOrVillainIsMissing(string url)
+    [InlineData("battle?villain=Joker", "Hero", Label = "no hero")]
+    [InlineData("battle?hero=Batman", "Villain", Label = "no villain")]
+    [InlineData("battle", "Hero", Label = "neither, hero error")]
+    [InlineData("battle", "Villain", Label = "neither, villain error")]
+    public async Task ReturnsBadRequestWhenHeroOrVillainIsMissing(string url, string field)
     {
         var charactersProvider = new FakeCharactersProvider();
 
@@ -194,6 +195,10 @@ public class BattleTests
         var response = await client.GetAsync(url, TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
+
+        problem!.Errors[field].ShouldBe([$"The {field} field is required."]);
     }
 
     [Theory(DisplayName = "Unknown character returns 404")]
