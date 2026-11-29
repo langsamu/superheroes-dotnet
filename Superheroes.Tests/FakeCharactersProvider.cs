@@ -7,7 +7,7 @@ namespace Superheroes.Tests
     {
         CharactersResponse _response;
         Exception _exception;
-        
+
         public void FakeResponse(CharactersResponse response)
         {
             _response = response;

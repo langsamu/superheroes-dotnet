@@ -8,7 +8,6 @@ namespace Superheroes
     {
         private const string CharactersUri = "https://s3.eu-west-2.amazonaws.com/build-circle/characters.json";
         readonly HttpClient _client = new HttpClient();
-        
 
         public async Task<CharactersResponse> GetCharacters()
         {
