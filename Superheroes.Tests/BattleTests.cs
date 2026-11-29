@@ -515,5 +515,68 @@ namespace Superheroes.Tests
 
             response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
         }
+
+        [Fact]
+        public async Task SupermanBeatsLexLuthor()
+        {
+            var charactersProvider = new FakeCharactersProvider();
+
+            var factory = new WebApplicationFactory<Program>()
+                .WithWebHostBuilder(builder =>
+                {
+                    builder.ConfigureServices(services =>
+                    {
+                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
+                        if (descriptor != null)
+                        {
+                            services.Remove(descriptor);
+                        }
+                        services.AddSingleton<ICharactersProvider>(charactersProvider);
+                    });
+                });
+
+            var client = factory.CreateClient();
+
+            charactersProvider.FakeResponse(new CharactersResponse
+            {
+                Items = new[]
+                {
+                    new CharacterResponse
+                    {
+                        Name = "Batman",
+                        Score = 8.3,
+                        Weakness = "Joker",
+                        Type = "hero"
+                    },
+                    new CharacterResponse
+                    {
+                        Name = "Joker",
+                        Score = 8.2,
+                        Type = "villain"
+                    },
+                    new CharacterResponse
+                    {
+                        Name = "Superman",
+                        Score = 9.6,
+                        Weakness = "Lex Luthor",
+                        Type = "hero"
+                    },
+                    new CharacterResponse
+                    {
+                        Name = "Lex Luthor",
+                        Score = 8,
+                        Type = "villain"
+                    }
+                }
+            });
+
+            var response = await client.GetAsync("battle?hero=Superman&villain=Lex%20Luthor");
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+            var responseJson = await response.Content.ReadAsStringAsync();
+            var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
+
+            responseObject.Value<string>("name").ShouldBe("Superman");
+        }
     }
 }
