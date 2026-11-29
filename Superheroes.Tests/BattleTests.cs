@@ -163,9 +163,9 @@ public class BattleTests
     }
 
     [Theory(DisplayName = "Missing hero or villain returns 400")]
-    [InlineData("battle")]
-    [InlineData("battle?hero=Batman")]
-    [InlineData("battle?villain=Joker")]
+    [InlineData("battle", Label = "neither")]
+    [InlineData("battle?hero=Batman", Label = "no villain")]
+    [InlineData("battle?villain=Joker", Label = "no hero")]
     public async Task ReturnsBadRequestWhenHeroOrVillainIsMissing(string url)
     {
         var charactersProvider = new FakeCharactersProvider();
@@ -199,9 +199,9 @@ public class BattleTests
     }
 
     [Theory(DisplayName = "Unknown character returns 404")]
-    [InlineData("battle?hero=Nobody&villain=Joker")]
-    [InlineData("battle?hero=Batman&villain=Nobody")]
-    [InlineData("battle?hero=Nobody&villain=Nobody")]
+    [InlineData("battle?hero=Nobody&villain=Joker", Label = "unknown hero")]
+    [InlineData("battle?hero=Batman&villain=Nobody", Label = "unknown villain")]
+    [InlineData("battle?hero=Nobody&villain=Nobody", Label = "both unknown")]
     public async Task ReturnsNotFoundForUnknownCharacters(string url)
     {
         var charactersProvider = new FakeCharactersProvider();
@@ -235,9 +235,9 @@ public class BattleTests
     }
 
     [Theory(DisplayName = "Character of the wrong type returns 400")]
-    [InlineData("battle?hero=Joker&villain=Batman")]
-    [InlineData("battle?hero=Batman&villain=Superman")]
-    [InlineData("battle?hero=Joker&villain=Lex%20Luthor")]
+    [InlineData("battle?hero=Joker&villain=Batman", Label = "swapped")]
+    [InlineData("battle?hero=Batman&villain=Superman", Label = "hero as villain")]
+    [InlineData("battle?hero=Joker&villain=Lex%20Luthor", Label = "villain as hero")]
     public async Task ReturnsBadRequestForWrongCharacterTypes(string url)
     {
         var charactersProvider = new FakeCharactersProvider();
