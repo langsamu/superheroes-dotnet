@@ -243,10 +243,11 @@ public class BattleTests
     }
 
     [Theory(DisplayName = "Character of the wrong type returns 400")]
-    [InlineData("battle?hero=Joker&villain=Batman", Label = "swapped")]
-    [InlineData("battle?hero=Batman&villain=Superman", Label = "hero as villain")]
-    [InlineData("battle?hero=Joker&villain=Lex%20Luthor", Label = "villain as hero")]
-    public async Task ReturnsBadRequestForWrongCharacterTypes(string url)
+    [InlineData("battle?hero=Joker&villain=Batman", "Hero", Label = "swapped, hero error")]
+    [InlineData("battle?hero=Joker&villain=Batman", "Villain", Label = "swapped, villain error")]
+    [InlineData("battle?hero=Batman&villain=Superman", "Villain", Label = "hero as villain")]
+    [InlineData("battle?hero=Joker&villain=Lex%20Luthor", "Hero", Label = "villain as hero")]
+    public async Task ReturnsBadRequestForWrongCharacterTypes(string url, string field)
     {
         var charactersProvider = new FakeCharactersProvider();
 
@@ -288,6 +289,10 @@ public class BattleTests
         var response = await client.GetAsync(url, TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
+
+        problem!.Errors[field].ShouldBe([$"Must be a {field}"]);
     }
 
     [Fact(DisplayName = "Failed characters request returns 502")]
