@@ -18,6 +18,7 @@ public class BattleController : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status504GatewayTimeout, "application/problem+json")]
     [HandleDataRetrievalErrors]
+    [RecordBattleMetrics]
     [ApplyWeakness(Order = 0)]
     [RejectTie(Order = 1)]
     [CalculateWinner(Order = 2)]
