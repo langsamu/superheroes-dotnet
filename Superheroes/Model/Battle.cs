@@ -2,11 +2,11 @@ namespace Superheroes.Model;
 
 public class Battle
 {
-    [Required]
+    [BindRequired]
     [CharacterType(CharacterType.Hero)]
     public required CharacterResponse Hero { get; set; }
 
-    [Required]
+    [BindRequired]
     [CharacterType(CharacterType.Villain)]
     public required CharacterResponse Villain { get; set; }
 }
