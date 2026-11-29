@@ -19,6 +19,21 @@ public class OpenApiTests
         content.ShouldContain("\"/heroes\"");
     }
 
+    [Fact(DisplayName = "OpenAPI has a title, a description and tag descriptions")]
+    public async Task DescribesDocumentAndTags()
+    {
+        using var factory = new SuperheroesFactory(new FakeCharactersProvider());
+
+        var client = factory.CreateClient();
+
+        using var document = await JsonDocument.ParseAsync(await client.GetStreamAsync("openapi/v1.json", TestContext.Current.CancellationToken), cancellationToken: TestContext.Current.CancellationToken);
+
+        var root = document.RootElement;
+        root.GetProperty("info").GetProperty("title").GetString().ShouldBe("Superheroes API");
+        root.GetProperty("info").GetProperty("description").GetString().ShouldNotBeNullOrEmpty();
+        root.GetProperty("tags").EnumerateArray().ShouldAllBe(tag => !string.IsNullOrEmpty(tag.GetProperty("description").GetString()));
+    }
+
     [Fact(DisplayName = "Swagger UI is served")]
     public async Task ServesUi()
     {
