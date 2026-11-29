@@ -1,7 +1,7 @@
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddOperationTransformer<CharacterParameterTransformer>());
 builder.Services.AddHybridCache();
 builder.Services.AddHttpClient<ICharactersProvider, CharactersProvider>();
 builder.Services.AddHttpClient(SuperheroesTools.HttpClientName, (services, client) =>
