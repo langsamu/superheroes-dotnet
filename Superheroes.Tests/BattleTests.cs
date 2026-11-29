@@ -1,5 +1,7 @@
 using Xunit;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using System.Threading.Tasks;
 using Shouldly;
 using System.Net;
@@ -11,24 +13,27 @@ namespace Superheroes.Tests
 {
     public class BattleTests
     {
+        private class SuperheroesFactory : WebApplicationFactory<Program>
+        {
+            private readonly ICharactersProvider _charactersProvider;
+
+            public SuperheroesFactory(ICharactersProvider charactersProvider)
+            {
+                _charactersProvider = charactersProvider;
+            }
+
+            protected override void ConfigureWebHost(IWebHostBuilder builder)
+            {
+                builder.ConfigureTestServices(services => services.AddSingleton(_charactersProvider));
+            }
+        }
+
         [Fact]
         public async Task CanGetHeros()
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -65,19 +70,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -114,19 +107,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -164,19 +145,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -227,19 +196,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -275,19 +232,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -323,19 +268,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -380,19 +313,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -427,19 +348,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -474,19 +383,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -521,19 +418,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
