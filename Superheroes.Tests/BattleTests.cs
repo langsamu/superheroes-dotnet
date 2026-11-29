@@ -19,13 +19,13 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -55,13 +55,13 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -93,13 +93,13 @@ public class BattleTests
                     Name = "Batman",
                     Score = 8.3,
                     Weakness = "Joker",
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -130,19 +130,19 @@ public class BattleTests
                     Name = "Batman",
                     Score = 8.3,
                     Weakness = "Joker",
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 },
                 new CharacterResponse
                 {
                     Name = "Penguin",
                     Score = 7.5,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -181,13 +181,13 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -221,13 +221,13 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -257,25 +257,25 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Superman",
                     Score = 9.6,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 },
                 new CharacterResponse
                 {
                     Name = "Lex Luthor",
                     Score = 8,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -302,13 +302,13 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -337,13 +337,13 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -372,13 +372,13 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -408,26 +408,26 @@ public class BattleTests
                     Name = "Batman",
                     Score = 8.3,
                     Weakness = "Joker",
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 },
                 new CharacterResponse
                 {
                     Name = "Superman",
                     Score = 9.6,
                     Weakness = "Lex Luthor",
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Lex Luthor",
                     Score = 8,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });

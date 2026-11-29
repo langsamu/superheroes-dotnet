@@ -6,7 +6,7 @@ public record CharacterResponse
 
     public required double Score { get; init; }
 
-    public required string Type { get; init; }
+    public required CharacterType Type { get; init; }
 
     public string? Weakness { get; init; }
 }

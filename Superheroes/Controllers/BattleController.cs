@@ -48,7 +48,7 @@ public class BattleController(ICharactersProvider charactersProvider) : Controll
             return NotFound();
         }
 
-        if(heroCharacter.Type != "hero" || villainCharacter.Type != "villain")
+        if(heroCharacter.Type != CharacterType.Hero || villainCharacter.Type != CharacterType.Villain)
         {
             return BadRequest();
         }

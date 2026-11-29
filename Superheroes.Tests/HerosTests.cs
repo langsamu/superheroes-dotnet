@@ -19,19 +19,19 @@ public class HerosTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Superman",
                     Score = 9.6,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -61,13 +61,13 @@ public class HerosTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -96,13 +96,13 @@ public class HerosTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -131,13 +131,13 @@ public class HerosTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });

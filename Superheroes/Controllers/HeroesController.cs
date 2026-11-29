@@ -23,6 +23,6 @@ public class HeroesController(ICharactersProvider charactersProvider) : Controll
             return StatusCode(StatusCodes.Status502BadGateway);
         }
 
-        return characters.Items.Where(character => character.Type == "hero").ToArray();
+        return characters.Items.Where(character => character.Type == CharacterType.Hero).ToArray();
     }
 }
