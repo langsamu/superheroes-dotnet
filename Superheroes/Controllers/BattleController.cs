@@ -7,13 +7,6 @@ public class BattleController : ControllerBase
     [HttpGet]
     [HandleDataRetrievalErrors]
     [ApplyWeakness(Order = 0)]
-    public ActionResult<CharacterResponse> Get([FromQuery] Battle battle)
-    {
-        if(battle.Hero.Score > battle.Villain.Score)
-        {
-            return battle.Hero;
-        }
-
-        return battle.Villain;
-    }
+    [CalculateWinner(Order = 2)]
+    public void Get([FromQuery] Battle _) { }
 }
