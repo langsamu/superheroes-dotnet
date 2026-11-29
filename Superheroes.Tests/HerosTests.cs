@@ -1,11 +1,9 @@
 using Xunit;
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Threading.Tasks;
 using Shouldly;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Superheroes.Tests
 {
@@ -16,19 +14,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -71,19 +57,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -118,19 +92,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
@@ -165,19 +127,7 @@ namespace Superheroes.Tests
         {
             var charactersProvider = new FakeCharactersProvider();
 
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
-                {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
+            using var factory = new SuperheroesFactory(charactersProvider);
 
             var client = factory.CreateClient();
 
