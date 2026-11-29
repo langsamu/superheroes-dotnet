@@ -10,7 +10,7 @@ public class HeroesController : Controller
         _charactersProvider = charactersProvider;
     }
 
-    public async Task<IActionResult> GetAsync(CancellationToken ct)
+    public async Task<ActionResult<CharacterResponse[]>> GetAsync(CancellationToken ct)
     {
         CharactersResponse characters;
         try
@@ -30,6 +30,6 @@ public class HeroesController : Controller
             return StatusCode(StatusCodes.Status502BadGateway);
         }
 
-        return Ok(characters.Items.Where(character => character.Type == "hero").ToArray());
+        return characters.Items.Where(character => character.Type == "hero").ToArray();
     }
 }

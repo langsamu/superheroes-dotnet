@@ -10,7 +10,7 @@ public class BattleController : Controller
         _charactersProvider = charactersProvider;
     }
 
-    public async Task<IActionResult> GetAsync(string? hero, string? villain, CancellationToken ct)
+    public async Task<ActionResult<CharacterResponse>> GetAsync(string? hero, string? villain, CancellationToken ct)
     {
         if(string.IsNullOrWhiteSpace(hero) || string.IsNullOrWhiteSpace(villain))
         {
@@ -68,9 +68,9 @@ public class BattleController : Controller
 
         if(heroScore > villainCharacter.Score)
         {
-            return Ok(heroCharacter);
+            return heroCharacter;
         }
 
-        return Ok(villainCharacter);
+        return villainCharacter;
     }
 }
