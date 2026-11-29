@@ -1,21 +1,14 @@
 namespace Superheroes.Controllers;
 
 [Route("heroes")]
-public class HeroesController : Controller
+public class HeroesController(ICharactersProvider charactersProvider) : Controller
 {
-    private readonly ICharactersProvider _charactersProvider;
-
-    public HeroesController(ICharactersProvider charactersProvider)
-    {
-        _charactersProvider = charactersProvider;
-    }
-
     public async Task<ActionResult<CharacterResponse[]>> GetAsync(CancellationToken ct)
     {
         CharactersResponse characters;
         try
         {
-            characters = await _charactersProvider.GetCharactersAsync(ct);
+            characters = await charactersProvider.GetCharactersAsync(ct);
         }
         catch(TaskCanceledException e) when (e.InnerException is TimeoutException)
         {

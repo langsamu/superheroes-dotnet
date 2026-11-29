@@ -1,15 +1,8 @@
 namespace Superheroes.Controllers;
 
 [Route("battle")]
-public class BattleController : Controller
+public class BattleController(ICharactersProvider charactersProvider) : Controller
 {
-    private readonly ICharactersProvider _charactersProvider;
-
-    public BattleController(ICharactersProvider charactersProvider)
-    {
-        _charactersProvider = charactersProvider;
-    }
-
     public async Task<ActionResult<CharacterResponse>> GetAsync(string? hero, string? villain, CancellationToken ct)
     {
         if(string.IsNullOrWhiteSpace(hero) || string.IsNullOrWhiteSpace(villain))
@@ -20,7 +13,7 @@ public class BattleController : Controller
         CharactersResponse characters;
         try
         {
-            characters = await _charactersProvider.GetCharactersAsync(ct);
+            characters = await charactersProvider.GetCharactersAsync(ct);
         }
         catch(TaskCanceledException e) when (e.InnerException is TimeoutException)
         {
