@@ -1,5 +1,6 @@
 namespace Superheroes.Model;
 
+[ModelBinder(typeof(CharacterBinder))]
 public record CharacterResponse
 {
     public required string Name { get; init; }

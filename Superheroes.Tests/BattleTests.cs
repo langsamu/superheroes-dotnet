@@ -201,11 +201,12 @@ public class BattleTests
         problem!.Errors[field].ShouldBe([$"The {field} field is required."]);
     }
 
-    [Theory(DisplayName = "Unknown character returns 404")]
-    [InlineData("battle?hero=Nobody&villain=Joker", Label = "unknown hero")]
-    [InlineData("battle?hero=Batman&villain=Nobody", Label = "unknown villain")]
-    [InlineData("battle?hero=Nobody&villain=Nobody", Label = "both unknown")]
-    public async Task ReturnsNotFoundForUnknownCharacters(string url)
+    [Theory(DisplayName = "Unknown character returns 400")]
+    [InlineData("battle?hero=Nobody&villain=Joker", "Hero", Label = "unknown hero")]
+    [InlineData("battle?hero=Batman&villain=Nobody", "Villain", Label = "unknown villain")]
+    [InlineData("battle?hero=Nobody&villain=Nobody", "Hero", Label = "both unknown, hero error")]
+    [InlineData("battle?hero=Nobody&villain=Nobody", "Villain", Label = "both unknown, villain error")]
+    public async Task ReturnsBadRequestForUnknownCharacters(string url, string field)
     {
         var charactersProvider = new FakeCharactersProvider();
 
@@ -234,7 +235,11 @@ public class BattleTests
 
         var response = await client.GetAsync(url, TestContext.Current.CancellationToken);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
+
+        problem!.Errors[field].ShouldBe(["Unknown character 'Nobody'."]);
     }
 
     [Theory(DisplayName = "Character of the wrong type returns 400")]
