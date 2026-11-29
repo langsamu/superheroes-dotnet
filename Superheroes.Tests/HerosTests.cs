@@ -36,10 +36,10 @@ public class HerosTests
             ]
         });
 
-        var response = await client.GetAsync("heroes");
+        var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var responseJson = await response.Content.ReadAsStringAsync();
+        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         var responseArray = JsonConvert.DeserializeObject<JArray>(responseJson);
 
         responseArray!.Select(h => h.Value<string>("name")).ShouldBe(["Batman", "Superman"]);
@@ -75,7 +75,7 @@ public class HerosTests
 
         charactersProvider.FakeException(new HttpRequestException());
 
-        var response = await client.GetAsync("heroes");
+        var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
     }
@@ -110,7 +110,7 @@ public class HerosTests
 
         charactersProvider.FakeException(new TaskCanceledException("timeout", new TimeoutException()));
 
-        var response = await client.GetAsync("heroes");
+        var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.GatewayTimeout);
     }
@@ -145,7 +145,7 @@ public class HerosTests
 
         charactersProvider.FakeException(new JsonReaderException());
 
-        var response = await client.GetAsync("heroes");
+        var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
     }
