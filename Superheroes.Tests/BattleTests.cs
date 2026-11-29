@@ -33,10 +33,9 @@ public class BattleTests
         var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
+        var character = await response.Content.ReadFromJsonAsync<CharacterResponse>(TestContext.Current.CancellationToken);
 
-        responseObject!.Value<string>("name").ShouldBe("Batman");
+        character!.Name.ShouldBe("Batman");
     }
 
     [Fact(DisplayName = "Battles do not reuse characters from earlier battles")]
@@ -108,10 +107,9 @@ public class BattleTests
         var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
+        var character = await response.Content.ReadFromJsonAsync<CharacterResponse>(TestContext.Current.CancellationToken);
 
-        responseObject!.Value<string>("name").ShouldBe("Joker");
+        character!.Name.ShouldBe("Joker");
     }
 
     [Fact(DisplayName = "Weakness does not build up across battles")]
@@ -150,16 +148,16 @@ public class BattleTests
         });
 
         var first = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
-        var firstObject = JsonConvert.DeserializeObject<JObject>(await first.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        firstObject!.Value<string>("name").ShouldBe("Joker");
+        var firstCharacter = await first.Content.ReadFromJsonAsync<CharacterResponse>(TestContext.Current.CancellationToken);
+        firstCharacter!.Name.ShouldBe("Joker");
 
         var second = await client.GetAsync("battle?hero=Batman&villain=Penguin", TestContext.Current.CancellationToken);
-        var secondObject = JsonConvert.DeserializeObject<JObject>(await second.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        secondObject!.Value<string>("name").ShouldBe("Batman");
+        var secondCharacter = await second.Content.ReadFromJsonAsync<CharacterResponse>(TestContext.Current.CancellationToken);
+        secondCharacter!.Name.ShouldBe("Batman");
 
         var third = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
-        var thirdObject = JsonConvert.DeserializeObject<JObject>(await third.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        thirdObject!.Value<string>("name").ShouldBe("Joker");
+        var thirdCharacter = await third.Content.ReadFromJsonAsync<CharacterResponse>(TestContext.Current.CancellationToken);
+        thirdCharacter!.Name.ShouldBe("Joker");
     }
 
     [Theory(DisplayName = "Missing hero or villain returns 400")]
@@ -380,7 +378,7 @@ public class BattleTests
             ]
         });
 
-        charactersProvider.FakeException(new JsonReaderException());
+        charactersProvider.FakeException(new JsonException());
 
         var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
 
@@ -432,9 +430,8 @@ public class BattleTests
         var response = await client.GetAsync("battle?hero=Superman&villain=Lex%20Luthor", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
+        var character = await response.Content.ReadFromJsonAsync<CharacterResponse>(TestContext.Current.CancellationToken);
 
-        responseObject!.Value<string>("name").ShouldBe("Superman");
+        character!.Name.ShouldBe("Superman");
     }
 }

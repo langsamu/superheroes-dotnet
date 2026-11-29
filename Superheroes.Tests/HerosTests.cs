@@ -39,10 +39,9 @@ public class HerosTests
         var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        var responseArray = JsonConvert.DeserializeObject<JArray>(responseJson);
+        var heroes = await response.Content.ReadFromJsonAsync<CharacterResponse[]>(TestContext.Current.CancellationToken);
 
-        responseArray!.Select(h => h.Value<string>("name")).ShouldBe(["Batman", "Superman"]);
+        heroes!.Select(h => h.Name).ShouldBe(["Batman", "Superman"]);
     }
 
     [Fact(DisplayName = "Failed characters request returns 502")]
@@ -143,7 +142,7 @@ public class HerosTests
             ]
         });
 
-        charactersProvider.FakeException(new JsonReaderException());
+        charactersProvider.FakeException(new JsonException());
 
         var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
 
