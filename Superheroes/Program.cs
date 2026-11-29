@@ -9,6 +9,7 @@ builder.Services.AddSingleton<BattleMetrics>();
 builder.Services.AddHttpClient(SuperheroesTools.HttpClientName, (services, client) =>
 {
     client.BaseAddress = SuperheroesTools.ServerAddress(services) ?? client.BaseAddress;
+    client.DefaultRequestHeaders.Add(BattleMetrics.ChannelHeader, BattleMetrics.McpChannel);
 });
 builder.Services.AddMcpServer()
     .WithHttpTransport()
