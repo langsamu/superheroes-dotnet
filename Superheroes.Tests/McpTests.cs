@@ -130,6 +130,40 @@ public class McpTests
         result.Content.OfType<TextContentBlock>().Single().Text.ShouldContain("Unknown character 'Nobody'.");
     }
 
+    [Fact(DisplayName = "MCP reports a tie as a tool error")]
+    public async Task ReportsTie()
+    {
+        var charactersProvider = new FakeCharactersProvider();
+
+        using var factory = new SuperheroesFactory(charactersProvider);
+
+        charactersProvider.FakeResponse(new CharactersResponse
+        {
+            Items =
+            [
+                new CharacterResponse
+                {
+                    Name = "Batman",
+                    Score = 8.5,
+                    Type = CharacterType.Hero
+                },
+                new CharacterResponse
+                {
+                    Name = "Joker",
+                    Score = 8.5,
+                    Type = CharacterType.Villain
+                }
+            ]
+        });
+
+        await using var client = await CreateClientAsync(factory);
+
+        var result = await client.CallToolAsync("battle", new Dictionary<string, object?> { ["hero"] = "Batman", ["villain"] = "Joker" }, cancellationToken: TestContext.Current.CancellationToken);
+
+        result.IsError.ShouldBe(true);
+        result.Content.OfType<TextContentBlock>().Single().Text.ShouldContain("Batman and Joker have equal scores, and ties are not implemented.");
+    }
+
     internal static Task<McpClient> CreateClientAsync(SuperheroesFactory factory)
     {
         var options = new HttpClientTransportOptions { Endpoint = new Uri(factory.Server.BaseAddress, "mcp") };
