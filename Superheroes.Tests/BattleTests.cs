@@ -2,7 +2,7 @@ namespace Superheroes.Tests;
 
 public class BattleTests
 {
-    [Fact]
+    [Fact(DisplayName = "Hero with the higher score wins")]
     public async Task CanGetHeros()
     {
         var charactersProvider = new FakeCharactersProvider();
@@ -39,7 +39,7 @@ public class BattleTests
         responseObject!.Value<string>("name").ShouldBe("Batman");
     }
 
-    [Fact]
+    [Fact(DisplayName = "Battles do not reuse characters from earlier battles")]
     public async Task DoesNotReuseCharactersFromPreviousBattle()
     {
         var charactersProvider = new FakeCharactersProvider();
@@ -76,7 +76,7 @@ public class BattleTests
         secondResponseJson.ShouldNotContain("Batman");
     }
 
-    [Fact]
+    [Fact(DisplayName = "Hero loses to the villain they are weak against")]
     public async Task HeroLosesToVillainTheyAreWeakAgainst()
     {
         var charactersProvider = new FakeCharactersProvider();
@@ -114,7 +114,7 @@ public class BattleTests
         responseObject!.Value<string>("name").ShouldBe("Joker");
     }
 
-    [Fact]
+    [Fact(DisplayName = "Weakness does not build up across battles")]
     public async Task WeaknessDoesNotBuildUpAcrossBattles()
     {
         var charactersProvider = new FakeCharactersProvider();
@@ -282,7 +282,7 @@ public class BattleTests
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Failed characters request returns 502")]
     public async Task ReturnsBadGatewayWhenRequestFails()
     {
         var charactersProvider = new FakeCharactersProvider();
@@ -317,7 +317,7 @@ public class BattleTests
         response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Timed-out characters request returns 504")]
     public async Task ReturnsGatewayTimeoutWhenRequestTimesOut()
     {
         var charactersProvider = new FakeCharactersProvider();
@@ -352,7 +352,7 @@ public class BattleTests
         response.StatusCode.ShouldBe(HttpStatusCode.GatewayTimeout);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Malformed characters response returns 502")]
     public async Task ReturnsBadGatewayWhenResponseIsMalformed()
     {
         var charactersProvider = new FakeCharactersProvider();
@@ -387,7 +387,7 @@ public class BattleTests
         response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Superman beats Lex Luthor")]
     public async Task SupermanBeatsLexLuthor()
     {
         var charactersProvider = new FakeCharactersProvider();
