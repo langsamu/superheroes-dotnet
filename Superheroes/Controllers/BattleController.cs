@@ -3,6 +3,7 @@ namespace Superheroes.Controllers;
 [Route("battle")]
 public class BattleController(ICharactersProvider charactersProvider) : Controller
 {
+    [HandleDataRetrievalErrors]
     public async Task<ActionResult<CharacterResponse>> GetAsync(Battle battle, CancellationToken ct)
     {
         if(!ModelState.IsValid)
@@ -10,23 +11,7 @@ public class BattleController(ICharactersProvider charactersProvider) : Controll
             return ValidationProblem();
         }
 
-        CharactersResponse characters;
-        try
-        {
-            characters = await charactersProvider.GetCharactersAsync(ct);
-        }
-        catch(TaskCanceledException e) when (e.InnerException is TimeoutException)
-        {
-            return StatusCode(StatusCodes.Status504GatewayTimeout);
-        }
-        catch(HttpRequestException)
-        {
-            return StatusCode(StatusCodes.Status502BadGateway);
-        }
-        catch(JsonException)
-        {
-            return StatusCode(StatusCodes.Status502BadGateway);
-        }
+        var characters = await charactersProvider.GetCharactersAsync(ct);
 
         CharacterResponse? heroCharacter = null;
         CharacterResponse? villainCharacter = null;
