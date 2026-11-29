@@ -1,6 +1,7 @@
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddOpenApi();
 builder.Services.AddHybridCache();
 builder.Services.AddHttpClient<ICharactersProvider, CharactersProvider>();
 builder.Services.AddHttpClient(SuperheroesTools.HttpClientName, (services, client) =>
@@ -18,6 +19,7 @@ if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
 }
 
+app.MapOpenApi();
 app.MapControllers();
 app.MapMcp("/mcp");
 
