@@ -2,7 +2,7 @@ namespace Superheroes.Tests;
 
 public class HerosTests
 {
-    [Fact]
+    [Fact(DisplayName = "Only heroes are listed")]
     public async Task CanGetHeros()
     {
         var charactersProvider = new FakeCharactersProvider();
@@ -45,7 +45,7 @@ public class HerosTests
         responseArray!.Select(h => h.Value<string>("name")).ShouldBe(["Batman", "Superman"]);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Failed characters request returns 502")]
     public async Task ReturnsBadGatewayWhenRequestFails()
     {
         var charactersProvider = new FakeCharactersProvider();
@@ -80,7 +80,7 @@ public class HerosTests
         response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Timed-out characters request returns 504")]
     public async Task ReturnsGatewayTimeoutWhenRequestTimesOut()
     {
         var charactersProvider = new FakeCharactersProvider();
@@ -115,7 +115,7 @@ public class HerosTests
         response.StatusCode.ShouldBe(HttpStatusCode.GatewayTimeout);
     }
 
-    [Fact]
+    [Fact(DisplayName = "Malformed characters response returns 502")]
     public async Task ReturnsBadGatewayWhenResponseIsMalformed()
     {
         var charactersProvider = new FakeCharactersProvider();
