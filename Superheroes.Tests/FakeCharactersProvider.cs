@@ -2,27 +2,27 @@ namespace Superheroes.Tests
 {
     public class FakeCharactersProvider : ICharactersProvider
     {
-        CharactersResponse _response;
-        Exception _exception;
+        CharactersResponse response;
+        Exception exception;
 
         public void FakeResponse(CharactersResponse response)
         {
-            _response = response;
+            this.response = response;
         }
 
         public void FakeException(Exception exception)
         {
-            _exception = exception;
+            this.exception = exception;
         }
 
         public Task<CharactersResponse> GetCharacters()
         {
-            if (_exception != null)
+            if (exception != null)
             {
-                return Task.FromException<CharactersResponse>(_exception);
+                return Task.FromException<CharactersResponse>(exception);
             }
 
-            return Task.FromResult(_response);
+            return Task.FromResult(response);
         }
     }
 }
