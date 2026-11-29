@@ -42,6 +42,11 @@ namespace Superheroes.Controllers
                 return NotFound();
             }
 
+            if(heroCharacter.Type != "hero" || villainCharacter.Type != "villain")
+            {
+                return BadRequest();
+            }
+
             var heroScore = heroCharacter.Score;
             if(heroCharacter.Weakness == villainCharacter.Name)
             {
