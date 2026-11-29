@@ -7,8 +7,6 @@ namespace Superheroes.Controllers
     public class BattleController : Controller
     {
         private readonly ICharactersProvider _charactersProvider;
-        private static CharacterResponse _character1;
-        private static CharacterResponse _character2;
 
         public BattleController(ICharactersProvider charactersProvider)
         {
@@ -18,25 +16,28 @@ namespace Superheroes.Controllers
         public async Task<IActionResult> Get(string hero, string villain)
         {
             var characters = await _charactersProvider.GetCharacters();
-            
+
+            CharacterResponse heroCharacter = null;
+            CharacterResponse villainCharacter = null;
+
             foreach(var character in characters.Items)
             {
                 if(character.Name == hero)
                 {
-                    _character1 = character;
+                    heroCharacter = character;
                 }
                 if(character.Name == villain)
                 {
-                    _character2 = character;
+                    villainCharacter = character;
                 }
             }
 
-            if(_character1.Score > _character2.Score)
+            if(heroCharacter.Score > villainCharacter.Score)
             {
-                return Ok(_character1);
+                return Ok(heroCharacter);
             }
 
-            return Ok(_character2);
+            return Ok(villainCharacter);
         }
     }
 }
