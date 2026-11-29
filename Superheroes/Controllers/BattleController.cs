@@ -3,9 +3,9 @@ namespace Superheroes.Controllers;
 [Route("battle")]
 public class BattleController(ICharactersProvider charactersProvider) : Controller
 {
-    public async Task<ActionResult<CharacterResponse>> GetAsync(string? hero, string? villain, CancellationToken ct)
+    public async Task<ActionResult<CharacterResponse>> GetAsync(Battle battle, CancellationToken ct)
     {
-        if(string.IsNullOrWhiteSpace(hero) || string.IsNullOrWhiteSpace(villain))
+        if(string.IsNullOrWhiteSpace(battle.Hero) || string.IsNullOrWhiteSpace(battle.Villain))
         {
             return BadRequest();
         }
@@ -33,11 +33,11 @@ public class BattleController(ICharactersProvider charactersProvider) : Controll
 
         foreach(var character in characters.Items)
         {
-            if(character.Name == hero)
+            if(character.Name == battle.Hero)
             {
                 heroCharacter = character;
             }
-            if(character.Name == villain)
+            if(character.Name == battle.Villain)
             {
                 villainCharacter = character;
             }
