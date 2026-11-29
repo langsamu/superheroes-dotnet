@@ -1,5 +1,3 @@
-using Newtonsoft.Json;
-
 namespace Superheroes;
 
 internal class CharactersProvider : ICharactersProvider

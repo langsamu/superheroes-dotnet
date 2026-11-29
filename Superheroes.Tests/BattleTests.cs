@@ -1,10 +1,3 @@
-using Xunit;
-using Shouldly;
-using System.Net;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using Microsoft.Extensions.DependencyInjection;
-
 namespace Superheroes.Tests;
 
 public class BattleTests

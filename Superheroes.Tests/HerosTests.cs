@@ -1,9 +1,3 @@
-using Xunit;
-using System.Net;
-using Shouldly;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-
 namespace Superheroes.Tests;
 
 public class HerosTests
