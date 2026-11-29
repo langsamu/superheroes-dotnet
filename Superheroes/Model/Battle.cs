@@ -3,8 +3,8 @@ namespace Superheroes.Model;
 public class Battle
 {
     [Required]
-    public required string Hero { get; set; }
+    public required CharacterResponse Hero { get; set; }
 
     [Required]
-    public required string Villain { get; set; }
+    public required CharacterResponse Villain { get; set; }
 }

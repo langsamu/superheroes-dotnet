@@ -1,54 +1,32 @@
 namespace Superheroes.Controllers;
 
 [Route("battle")]
-public class BattleController(ICharactersProvider charactersProvider) : Controller
+public class BattleController : Controller
 {
     [HandleDataRetrievalErrors]
-    public async Task<ActionResult<CharacterResponse>> GetAsync(Battle battle, CancellationToken ct)
+    public ActionResult<CharacterResponse> Get(Battle battle)
     {
         if(!ModelState.IsValid)
         {
             return ValidationProblem();
         }
 
-        var characters = await charactersProvider.GetCharactersAsync(ct);
-
-        CharacterResponse? heroCharacter = null;
-        CharacterResponse? villainCharacter = null;
-
-        foreach(var character in characters.Items)
-        {
-            if(character.Name == battle.Hero)
-            {
-                heroCharacter = character;
-            }
-            if(character.Name == battle.Villain)
-            {
-                villainCharacter = character;
-            }
-        }
-
-        if(heroCharacter == null || villainCharacter == null)
-        {
-            return NotFound();
-        }
-
-        if(heroCharacter.Type != CharacterType.Hero || villainCharacter.Type != CharacterType.Villain)
+        if(battle.Hero.Type != CharacterType.Hero || battle.Villain.Type != CharacterType.Villain)
         {
             return BadRequest();
         }
 
-        var heroScore = heroCharacter.Score;
-        if(heroCharacter.Weakness == villainCharacter.Name)
+        var heroScore = battle.Hero.Score;
+        if(battle.Hero.Weakness == battle.Villain.Name)
         {
             heroScore--;
         }
 
-        if(heroScore > villainCharacter.Score)
+        if(heroScore > battle.Villain.Score)
         {
-            return heroCharacter;
+            return battle.Hero;
         }
 
-        return villainCharacter;
+        return battle.Villain;
     }
 }
