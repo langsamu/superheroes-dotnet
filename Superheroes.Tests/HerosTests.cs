@@ -42,7 +42,7 @@ public class HerosTests
         var responseJson = await response.Content.ReadAsStringAsync();
         var responseArray = JsonConvert.DeserializeObject<JArray>(responseJson);
 
-        responseArray.Select(h => h.Value<string>("name")).ShouldBe(["Batman", "Superman"]);
+        responseArray!.Select(h => h.Value<string>("name")).ShouldBe(["Batman", "Superman"]);
     }
 
     [Fact]
