@@ -12,5 +12,6 @@ internal class ApplyWeaknessAttribute : ActionFilterAttribute
         }
 
         battle.Hero = battle.Hero with { Score = battle.Hero.Score - 1 };
+        context.HttpContext.Items[BattleMetrics.WeaknessAppliedKey] = true;
     }
 }

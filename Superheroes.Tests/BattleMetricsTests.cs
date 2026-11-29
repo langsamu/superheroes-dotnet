@@ -11,6 +11,17 @@ public class BattleMetricsTests
         measurement.Tags["battle.hero"].ShouldBe("Batman");
         measurement.Tags["battle.villain"].ShouldBe("Joker");
         measurement.Tags["battle.winner"].ShouldBe("Batman");
+        measurement.Tags["battle.weakness_applied"].ShouldBe(false);
+    }
+
+    [Fact(DisplayName = "Counts a battle decided by the weakness")]
+    public async Task CountsWeakness()
+    {
+        var measurement = await BattleAsync("battle?hero=Batman&villain=Joker", heroScore: 8.3, weakness: "Joker");
+
+        measurement.Tags["battle.outcome"].ShouldBe("villain_won");
+        measurement.Tags["battle.winner"].ShouldBe("Joker");
+        measurement.Tags["battle.weakness_applied"].ShouldBe(true);
     }
 
     [Fact(DisplayName = "Counts a tie")]
