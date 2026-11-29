@@ -1,28 +1,27 @@
-namespace Superheroes.Tests
+namespace Superheroes.Tests;
+
+internal class FakeCharactersProvider : ICharactersProvider
 {
-    internal class FakeCharactersProvider : ICharactersProvider
+    CharactersResponse response;
+    Exception exception;
+
+    public void FakeResponse(CharactersResponse response)
     {
-        CharactersResponse response;
-        Exception exception;
+        this.response = response;
+    }
 
-        public void FakeResponse(CharactersResponse response)
+    public void FakeException(Exception exception)
+    {
+        this.exception = exception;
+    }
+
+    public Task<CharactersResponse> GetCharacters()
+    {
+        if (exception != null)
         {
-            this.response = response;
+            return Task.FromException<CharactersResponse>(exception);
         }
 
-        public void FakeException(Exception exception)
-        {
-            this.exception = exception;
-        }
-
-        public Task<CharactersResponse> GetCharacters()
-        {
-            if (exception != null)
-            {
-                return Task.FromException<CharactersResponse>(exception);
-            }
-
-            return Task.FromResult(response);
-        }
+        return Task.FromResult(response);
     }
 }
