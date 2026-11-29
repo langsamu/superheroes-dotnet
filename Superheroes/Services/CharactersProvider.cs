@@ -1,6 +1,6 @@
 namespace Superheroes.Services;
 
-internal class CharactersProvider(HttpClient client, HybridCache cache) : ICharactersProvider
+internal class CharactersProvider(HttpClient client, HybridCache cache, ILogger<CharactersProvider> logger) : ICharactersProvider
 {
     private const string CharactersUri = "https://s3.eu-west-2.amazonaws.com/build-circle/characters.json";
 
@@ -17,8 +17,13 @@ internal class CharactersProvider(HttpClient client, HybridCache cache) : IChara
     private async ValueTask<CharactersResponse> FetchAsync(Activity? caller, CancellationToken ct)
     {
         Activity.Current ??= caller;
+        logger.FetchingCharacters(CharactersUri);
 
-        return await client.GetFromJsonAsync<CharactersResponse>(CharactersUri, ct)
+        var characters = await client.GetFromJsonAsync<CharactersResponse>(CharactersUri, ct)
             ?? throw new JsonException("Characters response was null.");
+
+        logger.CharactersFetched(characters.Items.Count);
+
+        return characters;
     }
 }
