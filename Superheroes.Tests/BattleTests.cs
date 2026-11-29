@@ -20,8 +20,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -34,7 +34,7 @@ namespace Superheroes.Tests
                         Score = 8.2,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             var response = await client.GetAsync("battle?hero=Batman&villain=Joker");
@@ -57,8 +57,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -71,7 +71,7 @@ namespace Superheroes.Tests
                         Score = 8.2,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             var firstResponse = await client.GetAsync("battle?hero=Batman&villain=Joker");
@@ -94,8 +94,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -109,7 +109,7 @@ namespace Superheroes.Tests
                         Score = 8.2,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             var response = await client.GetAsync("battle?hero=Batman&villain=Joker");
@@ -132,8 +132,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -153,7 +153,7 @@ namespace Superheroes.Tests
                         Score = 7.5,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             var first = await client.GetAsync("battle?hero=Batman&villain=Joker");
@@ -183,8 +183,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -197,7 +197,7 @@ namespace Superheroes.Tests
                         Score = 8.2,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             var response = await client.GetAsync(url);
@@ -219,8 +219,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -233,7 +233,7 @@ namespace Superheroes.Tests
                         Score = 8.2,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             var response = await client.GetAsync(url);
@@ -255,8 +255,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -281,7 +281,7 @@ namespace Superheroes.Tests
                         Score = 8,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             var response = await client.GetAsync(url);
@@ -300,8 +300,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -314,7 +314,7 @@ namespace Superheroes.Tests
                         Score = 8.2,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             charactersProvider.FakeException(new HttpRequestException());
@@ -335,8 +335,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -349,7 +349,7 @@ namespace Superheroes.Tests
                         Score = 8.2,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             charactersProvider.FakeException(new TaskCanceledException("timeout", new TimeoutException()));
@@ -370,8 +370,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -384,7 +384,7 @@ namespace Superheroes.Tests
                         Score = 8.2,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             charactersProvider.FakeException(new JsonReaderException());
@@ -405,8 +405,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -433,7 +433,7 @@ namespace Superheroes.Tests
                         Score = 8,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             var response = await client.GetAsync("battle?hero=Superman&villain=Lex%20Luthor");
