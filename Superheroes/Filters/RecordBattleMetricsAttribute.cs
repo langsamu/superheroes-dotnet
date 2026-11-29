@@ -30,7 +30,8 @@ internal class RecordBattleMetricsAttribute : TypeFilterAttribute<Filter>
             {
                 { "battle.outcome", outcome },
                 { "battle.hero", Name(nameof(Battle.Hero), heroRejection) },
-                { "battle.villain", Name(nameof(Battle.Villain), villainRejection) }
+                { "battle.villain", Name(nameof(Battle.Villain), villainRejection) },
+                { "battle.weakness_applied", context.HttpContext.Items.ContainsKey(BattleMetrics.WeaknessAppliedKey) }
             };
 
             if (winner is not null)
