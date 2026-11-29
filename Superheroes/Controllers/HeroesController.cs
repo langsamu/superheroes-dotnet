@@ -1,5 +1,6 @@
 namespace Superheroes.Controllers;
 
+[ApiController]
 [Route("heroes")]
 public class HeroesController(ICharactersProvider charactersProvider) : Controller
 {
