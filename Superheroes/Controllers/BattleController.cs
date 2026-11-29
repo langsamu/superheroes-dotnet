@@ -4,6 +4,7 @@ namespace Superheroes.Controllers;
 [Route("battle")]
 public class BattleController : ControllerBase
 {
+    [HttpGet]
     [HandleDataRetrievalErrors]
     public ActionResult<CharacterResponse> Get([FromQuery] Battle battle)
     {
