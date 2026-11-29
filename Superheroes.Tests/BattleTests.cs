@@ -253,7 +253,7 @@ public class BattleTests
 
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
 
-        problem!.Errors[field].ShouldBe([$"The {field} field is required."]);
+        problem!.Errors[field].ShouldBe([$"A value for the '{field}' parameter or property was not provided."]);
     }
 
     [Theory(DisplayName = "Unknown character returns 400")]
