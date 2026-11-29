@@ -218,5 +218,53 @@ namespace Superheroes.Tests
             var thirdObject = JsonConvert.DeserializeObject<JObject>(await third.Content.ReadAsStringAsync());
             thirdObject.Value<string>("name").ShouldBe("Joker");
         }
+
+        [Theory]
+        [InlineData("battle")]
+        [InlineData("battle?hero=Batman")]
+        [InlineData("battle?villain=Joker")]
+        public async Task ReturnsBadRequestWhenHeroOrVillainIsMissing(string url)
+        {
+            var charactersProvider = new FakeCharactersProvider();
+
+            var factory = new WebApplicationFactory<Program>()
+                .WithWebHostBuilder(builder =>
+                {
+                    builder.ConfigureServices(services =>
+                    {
+                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
+                        if (descriptor != null)
+                        {
+                            services.Remove(descriptor);
+                        }
+                        services.AddSingleton<ICharactersProvider>(charactersProvider);
+                    });
+                });
+
+            var client = factory.CreateClient();
+
+            charactersProvider.FakeResponse(new CharactersResponse
+            {
+                Items = new[]
+                {
+                    new CharacterResponse
+                    {
+                        Name = "Batman",
+                        Score = 8.3,
+                        Type = "hero"
+                    },
+                    new CharacterResponse
+                    {
+                        Name = "Joker",
+                        Score = 8.2,
+                        Type = "villain"
+                    }
+                }
+            });
+
+            var response = await client.GetAsync(url);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        }
     }
 }
