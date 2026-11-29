@@ -15,7 +15,7 @@ internal class FakeCharactersProvider : ICharactersProvider
         this.exception = exception;
     }
 
-    public Task<CharactersResponse> GetCharacters()
+    Task<CharactersResponse> ICharactersProvider.GetCharactersAsync(CancellationToken _)
     {
         if (exception != null)
         {

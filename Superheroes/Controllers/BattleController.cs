@@ -10,7 +10,7 @@ public class BattleController : Controller
         _charactersProvider = charactersProvider;
     }
 
-    public async Task<IActionResult> Get(string? hero, string? villain)
+    public async Task<IActionResult> GetAsync(string? hero, string? villain, CancellationToken ct)
     {
         if(string.IsNullOrWhiteSpace(hero) || string.IsNullOrWhiteSpace(villain))
         {
@@ -20,7 +20,7 @@ public class BattleController : Controller
         CharactersResponse characters;
         try
         {
-            characters = await _charactersProvider.GetCharacters();
+            characters = await _charactersProvider.GetCharactersAsync(ct);
         }
         catch(TaskCanceledException e) when (e.InnerException is TimeoutException)
         {
