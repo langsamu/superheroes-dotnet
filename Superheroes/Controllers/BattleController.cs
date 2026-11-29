@@ -6,15 +6,10 @@ public class BattleController : ControllerBase
 {
     [HttpGet]
     [HandleDataRetrievalErrors]
+    [ApplyWeakness(Order = 0)]
     public ActionResult<CharacterResponse> Get([FromQuery] Battle battle)
     {
-        var heroScore = battle.Hero.Score;
-        if(battle.Hero.Weakness == battle.Villain.Name)
-        {
-            heroScore--;
-        }
-
-        if(heroScore > battle.Villain.Score)
+        if(battle.Hero.Score > battle.Villain.Score)
         {
             return battle.Hero;
         }
