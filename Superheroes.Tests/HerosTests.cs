@@ -19,8 +19,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -39,7 +39,7 @@ namespace Superheroes.Tests
                         Score = 8.2,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             var response = await client.GetAsync("heroes");
@@ -48,7 +48,7 @@ namespace Superheroes.Tests
             var responseJson = await response.Content.ReadAsStringAsync();
             var responseArray = JsonConvert.DeserializeObject<JArray>(responseJson);
 
-            responseArray.Select(h => h.Value<string>("name")).ShouldBe(new[] { "Batman", "Superman" });
+            responseArray.Select(h => h.Value<string>("name")).ShouldBe(["Batman", "Superman"]);
         }
 
         [Fact]
@@ -62,8 +62,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -76,7 +76,7 @@ namespace Superheroes.Tests
                         Score = 8.2,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             charactersProvider.FakeException(new HttpRequestException());
@@ -97,8 +97,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -111,7 +111,7 @@ namespace Superheroes.Tests
                         Score = 8.2,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             charactersProvider.FakeException(new TaskCanceledException("timeout", new TimeoutException()));
@@ -132,8 +132,8 @@ namespace Superheroes.Tests
 
             charactersProvider.FakeResponse(new CharactersResponse
             {
-                Items = new[]
-                {
+                Items =
+                [
                     new CharacterResponse
                     {
                         Name = "Batman",
@@ -146,7 +146,7 @@ namespace Superheroes.Tests
                         Score = 8.2,
                         Type = "villain"
                     }
-                }
+                ]
             });
 
             charactersProvider.FakeException(new JsonReaderException());
