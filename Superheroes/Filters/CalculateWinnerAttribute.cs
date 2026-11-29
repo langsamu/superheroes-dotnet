@@ -1,13 +1,22 @@
+using static Superheroes.Filters.CalculateWinnerAttribute;
+
 namespace Superheroes.Filters;
 
-internal class CalculateWinnerAttribute : ActionFilterAttribute
+internal class CalculateWinnerAttribute : TypeFilterAttribute<Filter>
 {
-    public override void OnActionExecuting(ActionExecutingContext context)
+    internal class Filter : IActionFilter
     {
-        var battle = context.ActionArguments.Values.OfType<Battle>().Single();
+        void IActionFilter.OnActionExecuting(ActionExecutingContext context)
+        {
+            var battle = context.ActionArguments.Values.OfType<Battle>().Single();
 
-        var winner = battle.Hero.Score > battle.Villain.Score ? battle.Hero : battle.Villain;
+            var winner = battle.Hero.Score > battle.Villain.Score ? battle.Hero : battle.Villain;
 
-        context.Result = new OkObjectResult(winner);
+            context.Result = new OkObjectResult(winner);
+        }
+
+        void IActionFilter.OnActionExecuted(ActionExecutedContext _)
+        {
+        }
     }
 }
