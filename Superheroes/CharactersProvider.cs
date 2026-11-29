@@ -13,6 +13,7 @@ namespace Superheroes
         public async Task<CharactersResponse> GetCharacters()
         {
             var response = await _client.GetAsync(CharactersUri);
+            response.EnsureSuccessStatusCode();
 
             var responseJson = await response.Content.ReadAsStringAsync();
             return JsonConvert.DeserializeObject<CharactersResponse>(responseJson);
