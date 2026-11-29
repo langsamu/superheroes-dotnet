@@ -1,12 +1,12 @@
 namespace Superheroes.Model;
 
-public class CharacterResponse
+public record CharacterResponse
 {
-    public required string Name { get; set; }
+    public required string Name { get; init; }
 
-    public double Score { get; set; }
+    public required double Score { get; init; }
 
-    public required string Type { get; set; }
+    public required string Type { get; init; }
 
-    public string? Weakness { get; set; }
+    public string? Weakness { get; init; }
 }
