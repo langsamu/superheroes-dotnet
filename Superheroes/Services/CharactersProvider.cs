@@ -1,17 +1,12 @@
 namespace Superheroes.Services;
 
-internal class CharactersProvider : ICharactersProvider
+internal class CharactersProvider(HttpClient client) : ICharactersProvider
 {
     private const string CharactersUri = "https://s3.eu-west-2.amazonaws.com/build-circle/characters.json";
-    readonly HttpClient _client = new HttpClient();
 
-    public async Task<CharactersResponse> GetCharacters()
+    async Task<CharactersResponse> ICharactersProvider.GetCharactersAsync(CancellationToken ct)
     {
-        var response = await _client.GetAsync(CharactersUri);
-        response.EnsureSuccessStatusCode();
-
-        var responseJson = await response.Content.ReadAsStringAsync();
-        return JsonConvert.DeserializeObject<CharactersResponse>(responseJson)
+        return await client.GetFromJsonAsync<CharactersResponse>(CharactersUri, ct)
             ?? throw new JsonException("Characters response was null.");
     }
 }

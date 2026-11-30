@@ -19,13 +19,13 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -33,10 +33,23 @@ public class BattleTests
         var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
+        var character = await response.Content.ReadFromJsonAsync<CharacterResponse>(TestContext.Current.CancellationToken);
 
-        responseObject!.Value<string>("name").ShouldBe("Batman");
+        character!.Name.ShouldBe("Batman");
+    }
+
+    [Fact(DisplayName = "POST returns 405")]
+    public async Task ReturnsMethodNotAllowedForPost()
+    {
+        var charactersProvider = new FakeCharactersProvider();
+
+        using var factory = new SuperheroesFactory(charactersProvider);
+
+        var client = factory.CreateClient();
+
+        var response = await client.PostAsync("battle?hero=Batman&villain=Joker", null, TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.MethodNotAllowed);
     }
 
     [Fact(DisplayName = "Battles do not reuse characters from earlier battles")]
@@ -56,13 +69,13 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -94,13 +107,13 @@ public class BattleTests
                     Name = "Batman",
                     Score = 8.3,
                     Weakness = "Joker",
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -108,10 +121,9 @@ public class BattleTests
         var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
+        var character = await response.Content.ReadFromJsonAsync<CharacterResponse>(TestContext.Current.CancellationToken);
 
-        responseObject!.Value<string>("name").ShouldBe("Joker");
+        character!.Name.ShouldBe("Joker");
     }
 
     [Fact(DisplayName = "Weakness does not build up across battles")]
@@ -132,41 +144,42 @@ public class BattleTests
                     Name = "Batman",
                     Score = 8.3,
                     Weakness = "Joker",
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 },
                 new CharacterResponse
                 {
                     Name = "Penguin",
                     Score = 7.5,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
 
         var first = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
-        var firstObject = JsonConvert.DeserializeObject<JObject>(await first.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        firstObject!.Value<string>("name").ShouldBe("Joker");
+        var firstCharacter = await first.Content.ReadFromJsonAsync<CharacterResponse>(TestContext.Current.CancellationToken);
+        firstCharacter!.Name.ShouldBe("Joker");
 
         var second = await client.GetAsync("battle?hero=Batman&villain=Penguin", TestContext.Current.CancellationToken);
-        var secondObject = JsonConvert.DeserializeObject<JObject>(await second.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        secondObject!.Value<string>("name").ShouldBe("Batman");
+        var secondCharacter = await second.Content.ReadFromJsonAsync<CharacterResponse>(TestContext.Current.CancellationToken);
+        secondCharacter!.Name.ShouldBe("Batman");
 
         var third = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
-        var thirdObject = JsonConvert.DeserializeObject<JObject>(await third.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        thirdObject!.Value<string>("name").ShouldBe("Joker");
+        var thirdCharacter = await third.Content.ReadFromJsonAsync<CharacterResponse>(TestContext.Current.CancellationToken);
+        thirdCharacter!.Name.ShouldBe("Joker");
     }
 
     [Theory(DisplayName = "Missing hero or villain returns 400")]
-    [InlineData("battle", Label = "neither")]
-    [InlineData("battle?hero=Batman", Label = "no villain")]
-    [InlineData("battle?villain=Joker", Label = "no hero")]
-    public async Task ReturnsBadRequestWhenHeroOrVillainIsMissing(string url)
+    [InlineData("battle?villain=Joker", "Hero", Label = "no hero")]
+    [InlineData("battle?hero=Batman", "Villain", Label = "no villain")]
+    [InlineData("battle", "Hero", Label = "neither, hero error")]
+    [InlineData("battle", "Villain", Label = "neither, villain error")]
+    public async Task ReturnsBadRequestWhenHeroOrVillainIsMissing(string url, string field)
     {
         var charactersProvider = new FakeCharactersProvider();
 
@@ -182,13 +195,13 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -196,13 +209,18 @@ public class BattleTests
         var response = await client.GetAsync(url, TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
+
+        problem!.Errors[field].ShouldBe([$"The {field} field is required."]);
     }
 
-    [Theory(DisplayName = "Unknown character returns 404")]
-    [InlineData("battle?hero=Nobody&villain=Joker", Label = "unknown hero")]
-    [InlineData("battle?hero=Batman&villain=Nobody", Label = "unknown villain")]
-    [InlineData("battle?hero=Nobody&villain=Nobody", Label = "both unknown")]
-    public async Task ReturnsNotFoundForUnknownCharacters(string url)
+    [Theory(DisplayName = "Unknown character returns 400")]
+    [InlineData("battle?hero=Nobody&villain=Joker", "Hero", Label = "unknown hero")]
+    [InlineData("battle?hero=Batman&villain=Nobody", "Villain", Label = "unknown villain")]
+    [InlineData("battle?hero=Nobody&villain=Nobody", "Hero", Label = "both unknown, hero error")]
+    [InlineData("battle?hero=Nobody&villain=Nobody", "Villain", Label = "both unknown, villain error")]
+    public async Task ReturnsBadRequestForUnknownCharacters(string url, string field)
     {
         var charactersProvider = new FakeCharactersProvider();
 
@@ -218,27 +236,32 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
 
         var response = await client.GetAsync(url, TestContext.Current.CancellationToken);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
+
+        problem!.Errors[field].ShouldBe(["Unknown character 'Nobody'."]);
     }
 
     [Theory(DisplayName = "Character of the wrong type returns 400")]
-    [InlineData("battle?hero=Joker&villain=Batman", Label = "swapped")]
-    [InlineData("battle?hero=Batman&villain=Superman", Label = "hero as villain")]
-    [InlineData("battle?hero=Joker&villain=Lex%20Luthor", Label = "villain as hero")]
-    public async Task ReturnsBadRequestForWrongCharacterTypes(string url)
+    [InlineData("battle?hero=Joker&villain=Batman", "Hero", Label = "swapped, hero error")]
+    [InlineData("battle?hero=Joker&villain=Batman", "Villain", Label = "swapped, villain error")]
+    [InlineData("battle?hero=Batman&villain=Superman", "Villain", Label = "hero as villain")]
+    [InlineData("battle?hero=Joker&villain=Lex%20Luthor", "Hero", Label = "villain as hero")]
+    public async Task ReturnsBadRequestForWrongCharacterTypes(string url, string field)
     {
         var charactersProvider = new FakeCharactersProvider();
 
@@ -254,25 +277,25 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Superman",
                     Score = 9.6,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 },
                 new CharacterResponse
                 {
                     Name = "Lex Luthor",
                     Score = 8,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -280,6 +303,10 @@ public class BattleTests
         var response = await client.GetAsync(url, TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
+
+        problem!.Errors[field].ShouldBe([$"Must be a {field}"]);
     }
 
     [Fact(DisplayName = "Failed characters request returns 502")]
@@ -299,13 +326,13 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -315,6 +342,7 @@ public class BattleTests
         var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
     }
 
     [Fact(DisplayName = "Timed-out characters request returns 504")]
@@ -334,13 +362,13 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -350,6 +378,7 @@ public class BattleTests
         var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.GatewayTimeout);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
     }
 
     [Fact(DisplayName = "Malformed characters response returns 502")]
@@ -369,22 +398,23 @@ public class BattleTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
 
-        charactersProvider.FakeException(new JsonReaderException());
+        charactersProvider.FakeException(new JsonException());
 
         var response = await client.GetAsync("battle?hero=Batman&villain=Joker", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
     }
 
     [Fact(DisplayName = "Superman beats Lex Luthor")]
@@ -405,26 +435,26 @@ public class BattleTests
                     Name = "Batman",
                     Score = 8.3,
                     Weakness = "Joker",
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 },
                 new CharacterResponse
                 {
                     Name = "Superman",
                     Score = 9.6,
                     Weakness = "Lex Luthor",
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Lex Luthor",
                     Score = 8,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -432,9 +462,8 @@ public class BattleTests
         var response = await client.GetAsync("battle?hero=Superman&villain=Lex%20Luthor", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        var responseObject = JsonConvert.DeserializeObject<JObject>(responseJson);
+        var character = await response.Content.ReadFromJsonAsync<CharacterResponse>(TestContext.Current.CancellationToken);
 
-        responseObject!.Value<string>("name").ShouldBe("Superman");
+        character!.Name.ShouldBe("Superman");
     }
 }

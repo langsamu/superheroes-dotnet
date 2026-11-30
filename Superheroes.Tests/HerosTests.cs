@@ -19,19 +19,19 @@ public class HerosTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Superman",
                     Score = 9.6,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -39,10 +39,9 @@ public class HerosTests
         var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        var responseArray = JsonConvert.DeserializeObject<JArray>(responseJson);
+        var heroes = await response.Content.ReadFromJsonAsync<CharacterResponse[]>(TestContext.Current.CancellationToken);
 
-        responseArray!.Select(h => h.Value<string>("name")).ShouldBe(["Batman", "Superman"]);
+        heroes!.Select(h => h.Name).ShouldBe(["Batman", "Superman"]);
     }
 
     [Fact(DisplayName = "Failed characters request returns 502")]
@@ -62,13 +61,13 @@ public class HerosTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -78,6 +77,7 @@ public class HerosTests
         var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
     }
 
     [Fact(DisplayName = "Timed-out characters request returns 504")]
@@ -97,13 +97,13 @@ public class HerosTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
@@ -113,6 +113,7 @@ public class HerosTests
         var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.GatewayTimeout);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
     }
 
     [Fact(DisplayName = "Malformed characters response returns 502")]
@@ -132,21 +133,22 @@ public class HerosTests
                 {
                     Name = "Batman",
                     Score = 8.3,
-                    Type = "hero"
+                    Type = CharacterType.Hero
                 },
                 new CharacterResponse
                 {
                     Name = "Joker",
                     Score = 8.2,
-                    Type = "villain"
+                    Type = CharacterType.Villain
                 }
             ]
         });
 
-        charactersProvider.FakeException(new JsonReaderException());
+        charactersProvider.FakeException(new JsonException());
 
         var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
     }
 }
