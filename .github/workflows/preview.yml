@@ -32,6 +32,7 @@ jobs:
       - run: >
           az deployment group create
           --resource-group ${{ vars.AZURE_RESOURCE_GROUP }}
+          --name $APP_NAME
           --template-file infra/app.bicep
           --parameters name=$APP_NAME appServicePlanName=${{ vars.AZURE_APP_SERVICE_PLAN }}
       - id: deploy
