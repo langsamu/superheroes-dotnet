@@ -1,15 +1,28 @@
+using static Superheroes.Filters.HandleDataRetrievalErrorsAttribute;
+
 namespace Superheroes.Filters;
 
-internal class HandleDataRetrievalErrorsAttribute : ExceptionFilterAttribute
+internal class HandleDataRetrievalErrorsAttribute : TypeFilterAttribute<Filter>
 {
-    public override void OnException(ExceptionContext context)
+    internal class Filter(ILogger<HandleDataRetrievalErrorsAttribute> logger) : IExceptionFilter
     {
-        context.Result = context.Exception switch
+        void IExceptionFilter.OnException(ExceptionContext context)
         {
-            TaskCanceledException { InnerException: TimeoutException } => new StatusCodeResult(StatusCodes.Status504GatewayTimeout),
-            HttpRequestException or JsonException => new StatusCodeResult(StatusCodes.Status502BadGateway),
-            _ => null
-        };
-        context.ExceptionHandled = context.Result is not null;
+            switch (context.Exception)
+            {
+                case TaskCanceledException { InnerException: TimeoutException }:
+                    logger.CharactersTimedOut(context.Exception);
+                    context.Result = new StatusCodeResult(StatusCodes.Status504GatewayTimeout);
+                    break;
+                case HttpRequestException or JsonException:
+                    logger.CharactersUnavailable(context.Exception);
+                    context.Result = new StatusCodeResult(StatusCodes.Status502BadGateway);
+                    break;
+                default:
+                    return;
+            }
+
+            context.ExceptionHandled = true;
+        }
     }
 }

@@ -4,6 +4,8 @@ global using Microsoft.AspNetCore.Mvc.Testing;
 global using Microsoft.AspNetCore.TestHost;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Diagnostics.Metrics.Testing;
+global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Logging.Testing;
 global using ModelContextProtocol.Client;
 global using ModelContextProtocol.Protocol;
 global using Shouldly;
