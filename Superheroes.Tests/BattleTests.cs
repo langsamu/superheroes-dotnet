@@ -59,5 +59,54 @@ namespace Superheroes.Tests
 
             responseObject.Value<string>("name").ShouldBe("Batman");
         }
+
+        [Fact]
+        public async Task DoesNotReuseCharactersFromPreviousBattle()
+        {
+            var charactersProvider = new FakeCharactersProvider();
+
+            var factory = new WebApplicationFactory<Program>()
+                .WithWebHostBuilder(builder =>
+                {
+                    builder.ConfigureServices(services =>
+                    {
+                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
+                        if (descriptor != null)
+                        {
+                            services.Remove(descriptor);
+                        }
+                        services.AddSingleton<ICharactersProvider>(charactersProvider);
+                    });
+                });
+
+            var client = factory.CreateClient();
+
+            charactersProvider.FakeResponse(new CharactersResponse
+            {
+                Items = new[]
+                {
+                    new CharacterResponse
+                    {
+                        Name = "Batman",
+                        Score = 8.3,
+                        Type = "hero"
+                    },
+                    new CharacterResponse
+                    {
+                        Name = "Joker",
+                        Score = 8.2,
+                        Type = "villain"
+                    }
+                }
+            });
+
+            var firstResponse = await client.GetAsync("battle?hero=Batman&villain=Joker");
+            firstResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+            var secondResponse = await client.GetAsync("battle?hero=Superman&villain=Joker");
+            var secondResponseJson = await secondResponse.Content.ReadAsStringAsync();
+
+            secondResponseJson.ShouldNotContain("Batman");
+        }
     }
 }
