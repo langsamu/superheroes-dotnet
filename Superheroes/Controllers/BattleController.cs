@@ -1,5 +1,8 @@
+using System.Net.Http;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 
 namespace Superheroes.Controllers
 {
@@ -20,7 +23,23 @@ namespace Superheroes.Controllers
                 return BadRequest();
             }
 
-            var characters = await _charactersProvider.GetCharacters();
+            CharactersResponse characters;
+            try
+            {
+                characters = await _charactersProvider.GetCharacters();
+            }
+            catch(TaskCanceledException e) when (e.InnerException is TimeoutException)
+            {
+                return StatusCode(StatusCodes.Status504GatewayTimeout);
+            }
+            catch(HttpRequestException)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway);
+            }
+            catch(JsonException)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway);
+            }
 
             CharacterResponse heroCharacter = null;
             CharacterResponse villainCharacter = null;
