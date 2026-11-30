@@ -1,6 +1,7 @@
 global using Microsoft.AspNetCore.Mvc;
 global using Microsoft.AspNetCore.Mvc.Filters;
 global using Microsoft.AspNetCore.Mvc.ModelBinding;
+global using Microsoft.Extensions.Caching.Hybrid;
 global using Superheroes.Binding;
 global using Superheroes.Filters;
 global using Superheroes.Model;

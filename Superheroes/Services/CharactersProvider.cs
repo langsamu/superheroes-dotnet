@@ -1,12 +1,20 @@
 namespace Superheroes.Services;
 
-internal class CharactersProvider(HttpClient client) : ICharactersProvider
+internal class CharactersProvider(HttpClient client, HybridCache cache) : ICharactersProvider
 {
     private const string CharactersUri = "https://s3.eu-west-2.amazonaws.com/build-circle/characters.json";
 
-    async Task<CharactersResponse> ICharactersProvider.GetCharactersAsync(CancellationToken ct)
+    // TODO: Make configurable
+    private static readonly HybridCacheEntryOptions CacheOptions = new()
     {
-        return await client.GetFromJsonAsync<CharactersResponse>(CharactersUri, ct)
+        Expiration = TimeSpan.FromMinutes(5),
+        LocalCacheExpiration = TimeSpan.FromMinutes(5)
+    };
+
+    async Task<CharactersResponse> ICharactersProvider.GetCharactersAsync(CancellationToken ct) =>
+        await cache.GetOrCreateAsync(CharactersUri, FetchAsync, CacheOptions, cancellationToken: ct);
+
+    private async ValueTask<CharactersResponse> FetchAsync(CancellationToken ct) =>
+        await client.GetFromJsonAsync<CharactersResponse>(CharactersUri, ct)
             ?? throw new JsonException("Characters response was null.");
-    }
 }
