@@ -9,10 +9,33 @@ builder.Services.AddSingleton<BattleMetrics>();
 builder.Services.AddHttpClient(SuperheroesTools.HttpClientName, (services, client) =>
 {
     client.BaseAddress = SuperheroesTools.ServerAddress(services) ?? client.BaseAddress;
+    client.DefaultRequestHeaders.Add(BattleMetrics.ChannelHeader, BattleMetrics.McpChannel);
 });
 builder.Services.AddMcpServer()
     .WithHttpTransport()
     .WithTools<SuperheroesTools>();
+
+var openTelemetry = builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource.AddService(builder.Environment.ApplicationName))
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddMeter(BattleMetrics.MeterName)
+        .AddMeter("Experimental.ModelContextProtocol"))
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddSource("Experimental.ModelContextProtocol"))
+    .WithLogging(_ => { }, options =>
+    {
+        options.IncludeFormattedMessage = true;
+        options.IncludeScopes = true;
+    });
+
+if (builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"] is not null)
+{
+    openTelemetry.UseOtlpExporter();
+}
 
 var app = builder.Build();
 

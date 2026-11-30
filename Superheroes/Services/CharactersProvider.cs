@@ -12,9 +12,13 @@ internal class CharactersProvider(HttpClient client, HybridCache cache) : IChara
     };
 
     async Task<CharactersResponse> ICharactersProvider.GetCharactersAsync(CancellationToken ct) =>
-        await cache.GetOrCreateAsync(CharactersUri, FetchAsync, CacheOptions, cancellationToken: ct);
+        await cache.GetOrCreateAsync(CharactersUri, Activity.Current, FetchAsync, CacheOptions, cancellationToken: ct);
 
-    private async ValueTask<CharactersResponse> FetchAsync(CancellationToken ct) =>
-        await client.GetFromJsonAsync<CharactersResponse>(CharactersUri, ct)
+    private async ValueTask<CharactersResponse> FetchAsync(Activity? caller, CancellationToken ct)
+    {
+        Activity.Current ??= caller;
+
+        return await client.GetFromJsonAsync<CharactersResponse>(CharactersUri, ct)
             ?? throw new JsonException("Characters response was null.");
+    }
 }
