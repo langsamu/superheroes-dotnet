@@ -3,6 +3,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHybridCache();
 builder.Services.AddHttpClient<ICharactersProvider, CharactersProvider>();
+builder.Services.AddHttpClient(SuperheroesTools.HttpClientName, (services, client) =>
+{
+    client.BaseAddress = SuperheroesTools.ServerAddress(services) ?? client.BaseAddress;
+});
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithTools<SuperheroesTools>();
 
 var app = builder.Build();
 
@@ -12,5 +19,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+app.MapMcp("/mcp");
 
 app.Run();
