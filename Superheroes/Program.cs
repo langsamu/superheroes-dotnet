@@ -6,6 +6,8 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =
 builder.Services.AddHybridCache();
 builder.Services.AddHttpClient<ICharactersProvider, CharactersProvider>();
 builder.Services.AddSingleton<BattleMetrics>();
+builder.Services.AddHealthChecks()
+    .AddCheck<CharactersHealthCheck>("characters", tags: ["ready"]);
 builder.Services.AddHttpClient(SuperheroesTools.HttpClientName, (services, client) =>
 {
     client.BaseAddress = SuperheroesTools.ServerAddress(services) ?? client.BaseAddress;
@@ -47,6 +49,8 @@ if (app.Environment.IsDevelopment())
 app.MapOpenApi();
 app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Superheroes"));
 app.MapControllers();
+app.MapHealthChecks("/health/live", new() { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new() { Predicate = check => check.Tags.Contains("ready") });
 app.MapMcp("/mcp");
 
 app.Run();
