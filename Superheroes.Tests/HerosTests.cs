@@ -1,210 +1,152 @@
-using Xunit;
-using Microsoft.AspNetCore.Mvc.Testing;
-using System.Net;
-using System.Threading.Tasks;
-using Shouldly;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using Microsoft.Extensions.DependencyInjection;
+namespace Superheroes.Tests;
 
-namespace Superheroes.Tests
+public class HerosTests
 {
-    public class HerosTests
+    [Fact(DisplayName = "Only heroes are listed")]
+    public async Task CanGetHeros()
     {
-        [Fact]
-        public async Task CanGetHeros()
+        var charactersProvider = new FakeCharactersProvider();
+
+        using var factory = new SuperheroesFactory(charactersProvider);
+
+        var client = factory.CreateClient();
+
+        charactersProvider.FakeResponse(new CharactersResponse
         {
-            var charactersProvider = new FakeCharactersProvider();
-
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
+            Items =
+            [
+                new CharacterResponse
                 {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
-
-            var client = factory.CreateClient();
-
-            charactersProvider.FakeResponse(new CharactersResponse
-            {
-                Items = new[]
+                    Name = "Batman",
+                    Score = 8.3,
+                    Type = "hero"
+                },
+                new CharacterResponse
                 {
-                    new CharacterResponse
-                    {
-                        Name = "Batman",
-                        Score = 8.3,
-                        Type = "hero"
-                    },
-                    new CharacterResponse
-                    {
-                        Name = "Superman",
-                        Score = 9.6,
-                        Type = "hero"
-                    },
-                    new CharacterResponse
-                    {
-                        Name = "Joker",
-                        Score = 8.2,
-                        Type = "villain"
-                    }
+                    Name = "Superman",
+                    Score = 9.6,
+                    Type = "hero"
+                },
+                new CharacterResponse
+                {
+                    Name = "Joker",
+                    Score = 8.2,
+                    Type = "villain"
                 }
-            });
+            ]
+        });
 
-            var response = await client.GetAsync("heroes");
-            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-            var responseJson = await response.Content.ReadAsStringAsync();
-            var responseArray = JsonConvert.DeserializeObject<JArray>(responseJson);
+        var responseJson = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        var responseArray = JsonConvert.DeserializeObject<JArray>(responseJson);
 
-            responseArray.Select(h => h.Value<string>("name")).ShouldBe(new[] { "Batman", "Superman" });
-        }
+        responseArray!.Select(h => h.Value<string>("name")).ShouldBe(["Batman", "Superman"]);
+    }
 
-        [Fact]
-        public async Task ReturnsBadGatewayWhenRequestFails()
+    [Fact(DisplayName = "Failed characters request returns 502")]
+    public async Task ReturnsBadGatewayWhenRequestFails()
+    {
+        var charactersProvider = new FakeCharactersProvider();
+
+        using var factory = new SuperheroesFactory(charactersProvider);
+
+        var client = factory.CreateClient();
+
+        charactersProvider.FakeResponse(new CharactersResponse
         {
-            var charactersProvider = new FakeCharactersProvider();
-
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
+            Items =
+            [
+                new CharacterResponse
                 {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
-
-            var client = factory.CreateClient();
-
-            charactersProvider.FakeResponse(new CharactersResponse
-            {
-                Items = new[]
+                    Name = "Batman",
+                    Score = 8.3,
+                    Type = "hero"
+                },
+                new CharacterResponse
                 {
-                    new CharacterResponse
-                    {
-                        Name = "Batman",
-                        Score = 8.3,
-                        Type = "hero"
-                    },
-                    new CharacterResponse
-                    {
-                        Name = "Joker",
-                        Score = 8.2,
-                        Type = "villain"
-                    }
+                    Name = "Joker",
+                    Score = 8.2,
+                    Type = "villain"
                 }
-            });
+            ]
+        });
 
-            charactersProvider.FakeException(new HttpRequestException());
+        charactersProvider.FakeException(new HttpRequestException());
 
-            var response = await client.GetAsync("heroes");
+        var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
 
-            response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
-        }
+        response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
+    }
 
-        [Fact]
-        public async Task ReturnsGatewayTimeoutWhenRequestTimesOut()
+    [Fact(DisplayName = "Timed-out characters request returns 504")]
+    public async Task ReturnsGatewayTimeoutWhenRequestTimesOut()
+    {
+        var charactersProvider = new FakeCharactersProvider();
+
+        using var factory = new SuperheroesFactory(charactersProvider);
+
+        var client = factory.CreateClient();
+
+        charactersProvider.FakeResponse(new CharactersResponse
         {
-            var charactersProvider = new FakeCharactersProvider();
-
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
+            Items =
+            [
+                new CharacterResponse
                 {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
-
-            var client = factory.CreateClient();
-
-            charactersProvider.FakeResponse(new CharactersResponse
-            {
-                Items = new[]
+                    Name = "Batman",
+                    Score = 8.3,
+                    Type = "hero"
+                },
+                new CharacterResponse
                 {
-                    new CharacterResponse
-                    {
-                        Name = "Batman",
-                        Score = 8.3,
-                        Type = "hero"
-                    },
-                    new CharacterResponse
-                    {
-                        Name = "Joker",
-                        Score = 8.2,
-                        Type = "villain"
-                    }
+                    Name = "Joker",
+                    Score = 8.2,
+                    Type = "villain"
                 }
-            });
+            ]
+        });
 
-            charactersProvider.FakeException(new TaskCanceledException("timeout", new TimeoutException()));
+        charactersProvider.FakeException(new TaskCanceledException("timeout", new TimeoutException()));
 
-            var response = await client.GetAsync("heroes");
+        var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
 
-            response.StatusCode.ShouldBe(HttpStatusCode.GatewayTimeout);
-        }
+        response.StatusCode.ShouldBe(HttpStatusCode.GatewayTimeout);
+    }
 
-        [Fact]
-        public async Task ReturnsBadGatewayWhenResponseIsMalformed()
+    [Fact(DisplayName = "Malformed characters response returns 502")]
+    public async Task ReturnsBadGatewayWhenResponseIsMalformed()
+    {
+        var charactersProvider = new FakeCharactersProvider();
+
+        using var factory = new SuperheroesFactory(charactersProvider);
+
+        var client = factory.CreateClient();
+
+        charactersProvider.FakeResponse(new CharactersResponse
         {
-            var charactersProvider = new FakeCharactersProvider();
-
-            var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder =>
+            Items =
+            [
+                new CharacterResponse
                 {
-                    builder.ConfigureServices(services =>
-                    {
-                        var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(ICharactersProvider));
-                        if (descriptor != null)
-                        {
-                            services.Remove(descriptor);
-                        }
-                        services.AddSingleton<ICharactersProvider>(charactersProvider);
-                    });
-                });
-
-            var client = factory.CreateClient();
-
-            charactersProvider.FakeResponse(new CharactersResponse
-            {
-                Items = new[]
+                    Name = "Batman",
+                    Score = 8.3,
+                    Type = "hero"
+                },
+                new CharacterResponse
                 {
-                    new CharacterResponse
-                    {
-                        Name = "Batman",
-                        Score = 8.3,
-                        Type = "hero"
-                    },
-                    new CharacterResponse
-                    {
-                        Name = "Joker",
-                        Score = 8.2,
-                        Type = "villain"
-                    }
+                    Name = "Joker",
+                    Score = 8.2,
+                    Type = "villain"
                 }
-            });
+            ]
+        });
 
-            charactersProvider.FakeException(new JsonReaderException());
+        charactersProvider.FakeException(new JsonReaderException());
 
-            var response = await client.GetAsync("heroes");
+        var response = await client.GetAsync("heroes", TestContext.Current.CancellationToken);
 
-            response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
-        }
+        response.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
     }
 }

@@ -1,31 +1,27 @@
-using System;
-using System.Threading.Tasks;
+namespace Superheroes.Tests;
 
-namespace Superheroes.Tests
+internal class FakeCharactersProvider : ICharactersProvider
 {
-    public class FakeCharactersProvider : ICharactersProvider
+    CharactersResponse? response;
+    Exception? exception;
+
+    public void FakeResponse(CharactersResponse response)
     {
-        CharactersResponse _response;
-        Exception _exception;
-        
-        public void FakeResponse(CharactersResponse response)
+        this.response = response;
+    }
+
+    public void FakeException(Exception exception)
+    {
+        this.exception = exception;
+    }
+
+    public Task<CharactersResponse> GetCharacters()
+    {
+        if (exception != null)
         {
-            _response = response;
+            return Task.FromException<CharactersResponse>(exception);
         }
 
-        public void FakeException(Exception exception)
-        {
-            _exception = exception;
-        }
-
-        public Task<CharactersResponse> GetCharacters()
-        {
-            if (_exception != null)
-            {
-                return Task.FromException<CharactersResponse>(_exception);
-            }
-
-            return Task.FromResult(_response);
-        }
+        return Task.FromResult(response ?? throw new InvalidOperationException("Response was not faked."));
     }
 }

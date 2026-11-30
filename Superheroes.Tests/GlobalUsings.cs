@@ -1,0 +1,10 @@
+global using Microsoft.AspNetCore.Hosting;
+global using Microsoft.AspNetCore.Mvc.Testing;
+global using Microsoft.AspNetCore.TestHost;
+global using Microsoft.Extensions.DependencyInjection;
+global using Newtonsoft.Json;
+global using Newtonsoft.Json.Linq;
+global using Shouldly;
+global using Superheroes.Model;
+global using System.Net;
+global using Xunit;
