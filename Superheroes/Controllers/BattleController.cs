@@ -15,6 +15,11 @@ namespace Superheroes.Controllers
 
         public async Task<IActionResult> Get(string hero, string villain)
         {
+            if(string.IsNullOrWhiteSpace(hero) || string.IsNullOrWhiteSpace(villain))
+            {
+                return BadRequest();
+            }
+
             var characters = await _charactersProvider.GetCharacters();
 
             CharacterResponse heroCharacter = null;
@@ -30,6 +35,16 @@ namespace Superheroes.Controllers
                 {
                     villainCharacter = character;
                 }
+            }
+
+            if(heroCharacter == null || villainCharacter == null)
+            {
+                return NotFound();
+            }
+
+            if(heroCharacter.Type != "hero" || villainCharacter.Type != "villain")
+            {
+                return BadRequest();
             }
 
             var heroScore = heroCharacter.Score;
