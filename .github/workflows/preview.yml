@@ -56,5 +56,5 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - run: |
           if az webapp show --resource-group ${{ vars.AZURE_RESOURCE_GROUP }} --name $APP_NAME > /dev/null; then
-            az webapp delete --resource-group ${{ vars.AZURE_RESOURCE_GROUP }} --name $APP_NAME
+            az webapp delete --resource-group ${{ vars.AZURE_RESOURCE_GROUP }} --name $APP_NAME --keep-empty-plan
           fi
