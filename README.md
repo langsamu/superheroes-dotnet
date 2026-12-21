@@ -12,22 +12,25 @@ The work consists of these parts:
 
 ## Demos: See every change running
 
+> [!NOTE]
+> The preview links below were changed to Wayback Machine snapshots when the Azure preview environments were decommissioned.
+
 Every pull request is automatically deployed to its own live preview. The web app is deleted when the PR closes.
 
-**Start here:** the [Swagger UI](https://superheroes-pr-59.azurewebsites.net/swagger) of the complete app documents every response and lets you call the API from the browser.
+**Start here:** the [Swagger UI](https://web.archive.org/web/20261221121723/https://superheroes-pr-59.azurewebsites.net/swagger/index.html) of the complete app documents every response and lets you call the API from the browser.
 
 Some previews that show a change well:
 
 - **[#45](https://github.com/langsamu/superheroes-dotnet/pull/45)**: in Batman vs Joker, Joker now wins, because Batman's weakness takes a point.
-  - [superheroes-pr-45.azurewebsites.net/battle?hero=Batman&villain=Joker](https://superheroes-pr-45.azurewebsites.net/battle?hero=Batman&villain=Joker)
+  - [superheroes-pr-45.azurewebsites.net/battle?hero=Batman&villain=Joker](https://web.archive.org/web/20261221122545/https://superheroes-pr-45.azurewebsites.net/battle?hero=Batman&villain=Joker)
 - **[#46](https://github.com/langsamu/superheroes-dotnet/pull/46)**: Joker as the hero returns `400`, and an unknown hero returns `404`.
-  - [superheroes-pr-46.azurewebsites.net/battle?hero=Joker&villain=Batman](https://superheroes-pr-46.azurewebsites.net/battle?hero=Joker&villain=Batman)
-  - [superheroes-pr-46.azurewebsites.net/battle?hero=Nobody&villain=Joker](https://superheroes-pr-46.azurewebsites.net/battle?hero=Nobody&villain=Joker)
+  - [superheroes-pr-46.azurewebsites.net/battle?hero=Joker&villain=Batman](https://web.archive.org/web/20261221122706/https://superheroes-pr-46.azurewebsites.net/battle?hero=Joker&villain=Batman)
+  - [superheroes-pr-46.azurewebsites.net/battle?hero=Nobody&villain=Joker](https://web.archive.org/web/20261221122834/https://superheroes-pr-46.azurewebsites.net/battle?hero=Nobody&villain=Joker)
 - **[#50](https://github.com/langsamu/superheroes-dotnet/pull/50)**: a missing hero returns a problem details body.
-  - [superheroes-pr-50.azurewebsites.net/battle?villain=Joker](https://superheroes-pr-50.azurewebsites.net/battle?villain=Joker)
+  - [superheroes-pr-50.azurewebsites.net/battle?villain=Joker](https://web.archive.org/web/20261221123001/https://superheroes-pr-50.azurewebsites.net/battle?villain=Joker)
 - **[#58](https://github.com/langsamu/superheroes-dotnet/pull/58)**: the readiness and liveness endpoints.
-  - [superheroes-pr-58.azurewebsites.net/health/ready](https://superheroes-pr-58.azurewebsites.net/health/ready)
-  - [superheroes-pr-58.azurewebsites.net/health/live](https://superheroes-pr-58.azurewebsites.net/health/live)
+  - [superheroes-pr-58.azurewebsites.net/health/ready](https://web.archive.org/web/20261221123102/https://superheroes-pr-58.azurewebsites.net/health/ready)
+  - [superheroes-pr-58.azurewebsites.net/health/live](https://web.archive.org/web/20261221122737/https://superheroes-pr-58.azurewebsites.net/health/live)
 
 ## Details: What is delivered
 
